@@ -21,6 +21,7 @@
 #include <QMenu>
 #include <QPixmap>
 #include <QPen>
+#include <cmath>
 #include <qwt_scale_map.h>
 
 
@@ -262,7 +263,7 @@ int ReosEditableProfileModel::rowCount( const QModelIndex &parent ) const
 int ReosEditableProfileModel::columnCount( const QModelIndex &parent ) const
 {
   Q_UNUSED( parent );
-  return 2;
+  return 5;
 }
 
 QVariant ReosEditableProfileModel::data( const QModelIndex &index, int role ) const
@@ -275,25 +276,40 @@ QVariant ReosEditableProfileModel::data( const QModelIndex &index, int role ) co
     if ( index.row() == mPoints.count() )
     {
       if ( index.column() == 0 )
-      {
         return mTemporaryNewX;
-      }
-
       if ( index.column() == 1 )
-      {
         return mTemporaryNewY;
-      }
+      return QVariant();
     }
     else if ( index.row() < mPoints.count() )
     {
+      const int row = index.row();
+      const double h0 = mPoints.last().y();
+      const QPointF &pt = mPoints.at( row );
       if ( index.column() == 0 )
-      {
-        return  ReosParameter::doubleToString( mPoints.at( index.row() ).x(),  0 );
-      }
-
+        return ReosParameter::doubleToString( pt.x(), 0 );
       if ( index.column() == 1 )
+        return ReosParameter::doubleToString( pt.y(), 2 );
+      if ( index.column() == 2 )
       {
-        return  ReosParameter::doubleToString( mPoints.at( index.row() ).y(),  2 );
+        if ( row == 0 )
+          return QStringLiteral( "-" );
+        const double li = fabs( pt.x() - mPoints.at( row - 1 ).x() );
+        return ReosParameter::doubleToString( li, 0 );
+      }
+      if ( index.column() == 3 )
+      {
+        const double hi = pt.y() - h0;
+        return ReosParameter::doubleToString( hi, 2 );
+      }
+      if ( index.column() == 4 )
+      {
+        if ( row == 0 )
+          return QStringLiteral( "-" );
+        const double li = fabs( pt.x() - mPoints.at( row - 1 ).x() );
+        const double hPrev = mPoints.at( row - 1 ).y() - h0;
+        const double hCurr = pt.y() - h0;
+        return ReosParameter::doubleToString( ( hPrev + hCurr ) * li, 0 );
       }
     }
   }
@@ -334,6 +350,7 @@ bool ReosEditableProfileModel::setData( const QModelIndex &index, const QVariant
         mTemporaryNewX.clear();
         mTemporaryNewY.clear();
         endInsertRows();
+        emit dataChanged( this->index( 0, 2 ), this->index( mPoints.count() - 1, 4 ) );
         emit pointInserted( r );
       }
 
@@ -347,6 +364,7 @@ bool ReosEditableProfileModel::setData( const QModelIndex &index, const QVariant
         if ( ok )
         {
           mPoints[index.row()].setX( x );
+          emit dataChanged( this->index( 0, 0 ), this->index( mPoints.count() - 1, 4 ) );
           emit pointChanged( index.column() );
           return true;
         }
@@ -359,6 +377,7 @@ bool ReosEditableProfileModel::setData( const QModelIndex &index, const QVariant
         if ( ok )
         {
           mPoints[index.row()].setY( y );
+          emit dataChanged( this->index( 0, 0 ), this->index( mPoints.count() - 1, 4 ) );
           emit pointChanged( index.column() );
           return true;
         }
@@ -376,23 +395,26 @@ QVariant ReosEditableProfileModel::headerData( int section, Qt::Orientation orie
     if ( orientation == Qt::Horizontal )
     {
       if ( section == 0 )
-      {
         return tr( "Distance" );
-      }
       if ( section == 1 )
-      {
         return tr( "Altitude" );
-      }
+      if ( section == 2 )
+        return tr( "Segment Length" );
+      if ( section == 3 )
+        return tr( "Relative Height" );
+      if ( section == 4 )
+        return tr( "Area Term" );
     }
   }
-
 
   return QVariant();
 }
 
 Qt::ItemFlags ReosEditableProfileModel::flags( const QModelIndex &index ) const
 {
-  return Qt::ItemIsEditable | QAbstractTableModel::flags( index );
+  if ( index.column() <= 1 )
+    return Qt::ItemIsEditable | QAbstractTableModel::flags( index );
+  return QAbstractTableModel::flags( index );
 }
 
 void ReosEditableProfileModel::clear()

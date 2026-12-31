@@ -26,6 +26,9 @@ email                : vcloarec at gmail dot com
 #include <QElapsedTimer>
 #include <QFile>
 #include <QTextStream>
+#include <cmath>
+#include <algorithm>
+#include <limits>
 
 
 ReosWatershed::ReosWatershed()
@@ -469,6 +472,149 @@ void ReosWatershed::setProfile( const QPolygonF &profile )
   mLongestStreamPath->updateIfNecessary();
 
   emit dataChanged();
+}
+
+static void sichuanRdpSimplify( const QVector<QPointF> &normPts, int firstIdx, int lastIdx, double eps, QVector<bool> &keep )
+{
+  if ( lastIdx <= firstIdx + 1 )
+    return;
+
+  const QPointF &a = normPts.at( firstIdx );
+  const QPointF &b = normPts.at( lastIdx );
+  const double dx = b.x() - a.x();
+  const double dy = b.y() - a.y();
+  const double lenSq = dx * dx + dy * dy;
+
+  double maxDist = -1.0;
+  int bestIdx = -1;
+  for ( int i = firstIdx + 1; i < lastIdx; ++i )
+  {
+    const QPointF &p = normPts.at( i );
+    double dist = 0.0;
+    if ( lenSq <= 1e-18 )
+    {
+      const double px = p.x() - a.x();
+      const double py = p.y() - a.y();
+      dist = std::sqrt( px * px + py * py );
+    }
+    else
+    {
+      const double cross = std::fabs( dx * ( a.y() - p.y() ) - ( a.x() - p.x() ) * dy );
+      dist = cross / std::sqrt( lenSq );
+    }
+    if ( dist > maxDist )
+    {
+      maxDist = dist;
+      bestIdx = i;
+    }
+  }
+
+  if ( maxDist > eps && bestIdx > firstIdx && bestIdx < lastIdx )
+  {
+    keep[bestIdx] = true;
+    sichuanRdpSimplify( normPts, firstIdx, bestIdx, eps, keep );
+    sichuanRdpSimplify( normPts, bestIdx, lastIdx, eps, keep );
+  }
+}
+
+QPolygonF ReosWatershed::buildSichuanSlopeProfile( const QPolygonF &rawDemProfile )
+{
+  // 1. 过滤无效值及反坡点（严格保证顺流里程递增且高程单调不增）
+  QPolygonF mono;
+  mono.reserve( rawDemProfile.size() );
+  double lastValidX = -1.0;
+  double minY = std::numeric_limits<double>::max();
+  bool hasLastPoint = false;
+  QPointF rawLast;
+
+  for ( const QPointF &pt : rawDemProfile )
+  {
+    if ( std::isnan( pt.x() ) || std::isnan( pt.y() ) || std::isinf( pt.x() ) || std::isinf( pt.y() ) )
+      continue;
+
+    rawLast = pt;
+    hasLastPoint = true;
+
+    if ( mono.isEmpty() )
+    {
+      mono.append( pt );
+      lastValidX = pt.x();
+      minY = pt.y();
+      continue;
+    }
+
+    if ( pt.x() <= lastValidX )
+      continue;
+
+    // 过滤反坡点：若下游某点高程高于上游已达最低高程，则直接剔除该反坡噪声点
+    if ( pt.y() > minY )
+      continue;
+
+    mono.append( pt );
+    lastValidX = pt.x();
+    minY = pt.y();
+  }
+
+  // 保留出口断面里程（若终点本身为局部反坡，则以已达最低高程封尾）
+  if ( hasLastPoint && !mono.isEmpty() && rawLast.x() > mono.last().x() )
+  {
+    mono.append( QPointF( rawLast.x(), std::min( rawLast.y(), minY ) ) );
+  }
+
+  if ( mono.size() <= 12 )
+    return mono;
+
+  // 2. 基于归一化 Douglas-Peucker 自动提取坡度变化转折点（8~22 个特征点）
+  const double x0 = mono.first().x();
+  const double totalL = mono.last().x() - x0;
+  const double yMax = mono.first().y();
+  const double yMin = mono.last().y();
+  const double totalDrop = yMax - yMin;
+
+  if ( totalL <= 0.0 || totalDrop <= 0.0 )
+  {
+    QPolygonF simple;
+    simple.append( mono.first() );
+    simple.append( mono.last() );
+    return simple;
+  }
+
+  QVector<QPointF> normPts;
+  normPts.reserve( mono.size() );
+  for ( const QPointF &pt : mono )
+  {
+    normPts.append( QPointF( ( pt.x() - x0 ) / totalL, ( pt.y() - yMin ) / totalDrop ) );
+  }
+
+  double eps = 0.015;
+  QVector<bool> keep( mono.size(), false );
+  for ( int attempt = 0; attempt < 8; ++attempt )
+  {
+    keep.fill( false );
+    keep[0] = true;
+    keep[mono.size() - 1] = true;
+    sichuanRdpSimplify( normPts, 0, mono.size() - 1, eps, keep );
+
+    int count = 0;
+    for ( bool k : keep )
+      if ( k ) ++count;
+
+    if ( count > 22 )
+      eps *= 1.35;
+    else if ( count < 6 && eps > 0.002 )
+      eps *= 0.65;
+    else
+      break;
+  }
+
+  QPolygonF result;
+  for ( int i = 0; i < mono.size(); ++i )
+  {
+    if ( keep.at( i ) )
+      result.append( mono.at( i ) );
+  }
+
+  return result;
 }
 
 void ReosWatershed::setGeographicalContext( ReosGisEngine *gisEngine )
@@ -939,10 +1085,7 @@ void ReosWatershed::calculateLongerPath()
   {
     const QPointF &p1 = mProfile.at( i );
     const QPointF &p2 = mProfile.at( i + 1 );
-    double dx = fabs( p1.x() - p2.x() );
-    double dy = fabs( p1.y() - p2.y() );
-    double dl = sqrt( std::pow( dx, 2 ) + pow( dy, 2 ) );
-    length += dl;
+    length += fabs( p2.x() - p1.x() );
   }
 
   mLongestStreamPath->setDerivedValue( length );

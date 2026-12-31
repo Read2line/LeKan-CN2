@@ -202,6 +202,9 @@ class REOSCORE_EXPORT ReosWatershed: public ReosDataObject
     //! Sets the longitudinale profile of the watershed
     void setProfile( const QPolygonF &profile );
 
+    //! Filters reverse-slope points from a raw DEM profile and automatically selects turning points for Sichuan Hydrological Manual slope calculation
+    static QPolygonF buildSichuanSlopeProfile( const QPolygonF &rawDemProfile );
+
     void setGeographicalContext( ReosGisEngine *gisEngine );
 
     ReosParameterArea *area() const;

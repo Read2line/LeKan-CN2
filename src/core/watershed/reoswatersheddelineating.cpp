@@ -173,14 +173,20 @@ bool ReosWatershedDelineating::validateWatershed( bool &needAdjusting )
                                mDEMLayerId ) ) ;
     }
 
+    std::unique_ptr<ReosDigitalElevationModel> dem;
+    dem.reset( mGisEngine->getDigitalElevationModel( mDEMLayerId ) );
+
     if ( mProcess->calculateAverageElevation() && mCalculateAverageElevation )
       mCurrentWatershed->averageElevation()->setDerivedValue( mProcess->averageElevation() );
-    else if ( mCalculateAverageElevation )
+    else if ( mCalculateAverageElevation && dem )
+      mCurrentWatershed->averageElevation()->setDerivedValue( dem->averageElevationOnGrid( mProcess->rasterizedWatershed(), mProcess->outputRasterExtent() ) );
+
+    if ( dem && mCurrentWatershed->streamPath().count() > 1 )
     {
-      std::unique_ptr<ReosDigitalElevationModel> dem;
-      dem.reset( mGisEngine->getDigitalElevationModel( mDEMLayerId ) );
-      if ( dem )
-        mCurrentWatershed->averageElevation()->setDerivedValue( dem->averageElevationOnGrid( mProcess->rasterizedWatershed(), mProcess->outputRasterExtent() ) );
+      const QPolygonF rawProfile = dem->elevationOnPolyline( mCurrentWatershed->streamPath(), mGisEngine->crs() );
+      const QPolygonF autoProfile = ReosWatershed::buildSichuanSlopeProfile( rawProfile );
+      if ( autoProfile.count() >= 2 )
+        mCurrentWatershed->setProfile( autoProfile );
     }
 
     needAdjusting = mWatershedTree->isWatershedIntersectExisting( mCurrentWatershed.get() );

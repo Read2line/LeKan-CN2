@@ -18,6 +18,7 @@
 
 #include <QLayout>
 #include <QAction>
+#include <QHeaderView>
 #include <QGraphicsSceneMouseEvent>
 
 #include "reoswatershed.h"
@@ -57,7 +58,7 @@ ReosLongitudinalProfileWidget::ReosLongitudinalProfileWidget( const ReosGuiConte
   ui->mWidgetToolStreamLine->setVisible( false );
   ui->line_2->setVisible( false );
 
-  ui->mSplitter->setStretchFactor( 0, 3 );
+  ui->mSplitter->setStretchFactor( 0, 2 );
   ui->mSplitter->setStretchFactor( 1, 1 );
 
 //**** set up editable profile
@@ -68,6 +69,7 @@ ReosLongitudinalProfileWidget::ReosLongitudinalProfileWidget( const ReosGuiConte
   ui->mPlotWidget->addPlotItem( mProfile );
   ui->mPlotWidget->setMagnifierType( ReosPlotWidget::normalMagnifier );
   ui->mProfileTableView->setModel( mProfile->tableModel() );
+  ui->mProfileTableView->horizontalHeader()->setSectionResizeMode( QHeaderView::ResizeToContents );
 
   ui->mPlotWidget->addPlotItem( mDemCurve );
 
@@ -215,18 +217,18 @@ void ReosLongitudinalProfileWidget::updateProfile()
   ui->mLabelAverageSlope->setText( txtSlope );
 
   QString txtLength;
-  if ( std::isnan( length ) || std::isinf( length ) )
+  if ( std::isnan( horizontalLength ) || std::isinf( horizontalLength ) )
   {
     txtLength = '-';
   }
-  else if ( length >= 100000 )
+  else if ( horizontalLength >= 100000 )
   {
-    txtLength = QString::number( length / 1000, 'f', 2 );
+    txtLength = QString::number( horizontalLength / 1000, 'f', 2 );
     txtLength.append( tr( " km" ) );
   }
   else
   {
-    txtLength = ReosParameter::doubleToString( length, 0 );
+    txtLength = ReosParameter::doubleToString( horizontalLength, 0 );
     txtLength.append( tr( " m" ) );
   }
 
@@ -302,7 +304,9 @@ void ReosLongitudinalProfileWidget::updateDEMProfile()
     profile = pr.resultProfile();//dem->elevationOnPolyline( streamLine, mMap->engine()->crs() );
     if ( profile.count() > 1 )
     {
-      // 顺流单调降序滤波：消除原始 DEM 噪声、峡谷边坡像元混入及局部未填洼导致的下游高程反翘
+      const QPolygonF autoProfile = ReosWatershed::buildSichuanSlopeProfile( profile );
+
+      // 顺流单调降序滤波用于蓝线展示
       for ( int i = 1; i < profile.size(); ++i )
       {
         if ( profile[i].y() > profile[i - 1].y() )
@@ -310,10 +314,9 @@ void ReosLongitudinalProfileWidget::updateDEMProfile()
       }
 
       mDemCurve->setData( profile );
-      if ( mProfile->profile().size() < 2 )
+      if ( mProfile->profile().size() <= 2 && autoProfile.size() >= 2 )
       {
-        mProfile->addPoint( profile.first() );
-        mProfile->addPoint( profile.last() );
+        mProfile->setProfile( autoProfile );
       }
     }
     else

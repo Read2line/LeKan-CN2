@@ -571,6 +571,26 @@ Adjust new watershed?</source>
 <context>
     <name>ReosEditableProfile</name>
     <message>
+        <source>Edit Profile</source>
+        <translation>编辑转折点</translation>
+    </message>
+    <message>
+        <source>Create New Profile</source>
+        <translation>重新绘制纵断面</translation>
+    </message>
+    <message>
+        <source>Zoom on Defined Profile Extent</source>
+        <translation>缩放至纵断面全图</translation>
+    </message>
+    <message>
+        <source>Remove Point</source>
+        <translation>删除转折点</translation>
+    </message>
+    <message>
+        <source>Insert point</source>
+        <translation>插入转折点</translation>
+    </message>
+    <message>
         <source>Add point</source>
         <translation>添加转折点</translation>
     </message>
@@ -603,7 +623,19 @@ Adjust new watershed?</source>
     </message>
     <message>
         <source>Altitude</source>
-        <translation>高程 (m)</translation>
+        <translation>高程 H (m)</translation>
+    </message>
+    <message>
+        <source>Segment Length</source>
+        <translation>分段长 lᵢ (m)</translation>
+    </message>
+    <message>
+        <source>Relative Height</source>
+        <translation>高差 hᵢ (m)</translation>
+    </message>
+    <message>
+        <source>Area Term</source>
+        <translation>(hᵢ₋₁+hᵢ)·lᵢ</translation>
     </message>
 </context>
 <context>
@@ -896,7 +928,19 @@ Adjust new watershed?</source>
     </message>
     <message>
         <source>Lekan Crashes</source>
-        <translation>Lekan 程序异常退出</translation>
+        <translation>LeKanX 程序异常退出</translation>
+    </message>
+    <message>
+        <source>Layer properties</source>
+        <translation>图层属性</translation>
+    </message>
+    <message>
+        <source>Register as Digital Elevation Model</source>
+        <translation>注册为 DEM 高程图层</translation>
+    </message>
+    <message>
+        <source>Unregister as Digital Elevation Model</source>
+        <translation>取消 DEM 高程图层</translation>
     </message>
 </context>
 </TS>
