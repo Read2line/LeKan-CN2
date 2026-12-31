@@ -63,6 +63,7 @@ cmake   -S $env:REOS_SOURCE `
         -D BUILD_GMOCK=ON `
         -D BUILD_TESTING=ON `
         -D CMAKE_INSTALL_PREFIX=$REOS_INSTALL `
+        -D CMAKE_PREFIX_PATH="$OSGEO_DIR;$OSGEO_DIR/apps/Qt5;$QGIS_INSTALL" `
         -D ENABLE_TESTS=FALSE `
         -D NETCDF_PREFIX=$OSGEO_DIR `
         -D GDAL_INCLUDE_DIR=$env:GDAL_ROOT/include `
@@ -84,7 +85,7 @@ cmake   -S $env:REOS_SOURCE `
         -D Qt5_DIR=$OSGEO_DIR/apps/Qt5/lib/cmake/Qt5 `
         -D QT_QMAKE_EXECUTABLE=$OSGEO_DIR/apps/Qt5/bin/qmake `
         -D QCA_INCLUDE_DIR=$OSGEO_DIR/apps/Qt5/include/QtCrypto `
-        -D QCA_LIBRARY=$OSGEO_DIR/apps/Qt5/qca-qt5.lib `
+        -D QCA_LIBRARY=$OSGEO_DIR/apps/Qt5/lib/qca-qt5.lib `
         -D QSCISCINTILLA_INCLUDE_DIR:PATH= `
         -D QTKEYCHAIN_INCLUDE_DIR=$OSGEO_DIR/apps/Qt5/include/qt5keychain `
         -D QTKEYCHAIN_LIBRARY=$OSGEO_DIR/apps/Qt5/lib/qt5keychain.lib `

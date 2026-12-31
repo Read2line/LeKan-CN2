@@ -34,7 +34,7 @@ jobs:
           echo "GMSH_BUILT=${{github.workspace}}\GMSH_Built" >> $env:GITHUB_ENV
           echo "QGIS_SRC=${{github.workspace}}\QGIS" >> $env:GITHUB_ENV
           echo "QGIS_BUILDING=${{github.workspace}}\QGIS_building" >> $env:GITHUB_ENV
-          echo "QGIS_BUILT=${{github.workspace}}\QGIS_install" >> $env:GITHUB_ENV
+          echo "QGIS_BUILT=${{github.workspace}}\OSGEO4W\apps\qgis-ltr" >> $env:GITHUB_ENV
           echo "REOS_SOURCE=${{github.workspace}}" >> $env:GITHUB_ENV
           echo "REOS_BUILDING=${{github.workspace}}\REOS_build" >> $env:GITHUB_ENV
           echo "REOS_INSTALL=${{github.workspace}}\REOS_Install" >> $env:GITHUB_ENV
@@ -57,7 +57,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: ${{env.OSGEO4W_ROOT}}
-        key: ${{ runner.os }}-osgeo4w-qt5-v3
+        key: ${{ runner.os }}-osgeo4w-qt5-v4
         
     - name: load OSGEO dependencies
       if: steps.cache-osgeo.outputs.cache-hit != 'true'
@@ -90,16 +90,7 @@ jobs:
           $MDAL_HASH=git rev-parse HEAD
           echo "mdal_hash=$MDAL_HASH" >> $env:GITHUB_ENV
           
-    - name: Cache QGIS
-      id: cache-qgis
-      uses: actions/cache@v4
-      with:
-        path: ${{env.QGIS_BUILT}}
-        key: ${{ runner.os }}-qgis-${{env.qgis_hash}}
-        
-    - name: build QGIS
-      if: steps.cache-qgis.outputs.cache-hit != 'true'
-      run: ./windows/qgis_env_before_powershell.bat "./windows/build_QGIS.ps1"
+    # Using prebuilt qgis-ltr + qgis-ltr-devel from OSGeo4W (skips 45-min source build)
            
     - name: Cache MDAL
       id: cache-mdal

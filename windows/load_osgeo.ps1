@@ -37,7 +37,7 @@ Write-Host "================================================="
     --local-package-dir "$env:APPDATA/OSGeo4W-Packages" `
     --menu-name "QGIS LTR" `
     --no-desktop `
-    --packages "qgis-ltr-deps,qt5-devel,qt5-tools,netcdf-devel,geos-devel,gdal-devel,proj-devel,sqlite3-devel,spatialite-devel,libspatialindex-devel,qwt-devel-qt5,qca-qt5-devel,qtkeychain-qt5-devel,qscintilla-qt5-devel,fcgi-devel,expat-devel,libzip-devel,gsl-devel,libiconv-devel" `
+    --packages "qgis-ltr,qgis-ltr-devel,qgis-ltr-deps,qt5-devel,qt5-tools,netcdf-devel,geos-devel,gdal-devel,proj-devel,sqlite3-devel,spatialite-devel,libspatialindex-devel,qwt-devel-qt5,qca-qt5-devel,qtkeychain-qt5-devel,qscintilla-qt5-devel,fcgi-devel,expat-devel,libzip-devel,gsl-devel,libiconv-devel" `
     --root $osgeo_root_install `
     --quiet-mode `
     --site "http://download.osgeo.org/osgeo4w/v2" `
