@@ -235,6 +235,14 @@ It is not possible to have hydraulic watershed node for both downstream watershe
         <translation>流域</translation>
     </message>
     <message>
+        <source>Watershed name</source>
+        <translation>流域名称</translation>
+    </message>
+    <message>
+        <source>Watershed area</source>
+        <translation>流域面积</translation>
+    </message>
+    <message>
         <source>Area</source>
         <translation>流域面积</translation>
     </message>
@@ -345,9 +353,52 @@ It is not possible to have hydraulic watershed node for both downstream watershe
         <source>No DEM selected</source>
         <translation>未选择 DEM 图层</translation>
     </message>
+    <message>
+        <source>Loading Raster Layer</source>
+        <translation>加载栅格图层</translation>
+    </message>
+    <message>
+        <source>Invalid raster layer, file not loaded.</source>
+        <translation>无效的栅格图层，文件未加载。</translation>
+    </message>
+</context>
+<context>
+    <name>ReosWatershedTree</name>
+    <message>
+        <source>Watershed-%1</source>
+        <translation>流域-%1</translation>
+    </message>
 </context>
 <context>
     <name>ReosWatershedDelineating</name>
+    <message>
+        <source>Waiting for predefined extent</source>
+        <translation>等待绘制计算范围框</translation>
+    </message>
+    <message>
+        <source>Waiting for proceeding to delineating</source>
+        <translation>准备就绪，等待开始划分流域</translation>
+    </message>
+    <message>
+        <source>Start delineating</source>
+        <translation>开始划分流域</translation>
+    </message>
+    <message>
+        <source>Watershed ready for validation</source>
+        <translation>流域划分完成，等待确认生成</translation>
+    </message>
+    <message>
+        <source>%1 validated%2</source>
+        <translation>%1 已确认生成%2</translation>
+    </message>
+    <message>
+        <source> and added to %1</source>
+        <translation>并添加到 %1</translation>
+    </message>
+    <message>
+        <source>Predifined extent intersect watershed delineating, please redefined extent</source>
+        <translation>计算范围框与流域边界相交，请扩大范围框后重新划分</translation>
+    </message>
     <message>
         <source>Delineate watershed</source>
         <translation>划分流域范围</translation>
@@ -371,6 +422,33 @@ It is not possible to have hydraulic watershed node for both downstream watershe
     <message>
         <source>Extract DEM</source>
         <translation>提取 DEM 栅格</translation>
+    </message>
+</context>
+<context>
+    <name>ReosWatershedDelineatingProcess</name>
+    <message>
+        <source>Extract digital elevation model</source>
+        <translation>正在提取 DEM 栅格数据</translation>
+    </message>
+    <message>
+        <source>Filling digital elevation model</source>
+        <translation>正在进行 DEM 填洼处理</translation>
+    </message>
+    <message>
+        <source>Calculating direction</source>
+        <translation>正在计算水流方向</translation>
+    </message>
+    <message>
+        <source>Delineate watershed</source>
+        <translation>正在划分流域范围</translation>
+    </message>
+    <message>
+        <source>Polygonize watershed</source>
+        <translation>正在矢量化流域多边形</translation>
+    </message>
+    <message>
+        <source>Trace stream line</source>
+        <translation>正在提取最长河道路径</translation>
     </message>
 </context>
 <context>
@@ -484,13 +562,13 @@ It is not possible to have hydraulic watershed node for both downstream watershe
     </message>
 </context>
 <context>
-    <name>ReosProfileTableModel</name>
+    <name>ReosEditableProfileModel</name>
     <message>
         <source>Distance</source>
         <translation>里程 (m)</translation>
     </message>
     <message>
-        <source>Elevation</source>
+        <source>Altitude</source>
         <translation>高程 (m)</translation>
     </message>
 </context>
@@ -613,6 +691,38 @@ It is not possible to have hydraulic watershed node for both downstream watershe
     <message>
         <source>Unregister as DEM</source>
         <translation>取消 DEM 高程图层</translation>
+    </message>
+    <message>
+        <source>Load Vector Layer</source>
+        <translation>加载矢量图层</translation>
+    </message>
+    <message>
+        <source>Loading Vector Layer</source>
+        <translation>加载矢量图层</translation>
+    </message>
+    <message>
+        <source>Invalid vector layer, file not loaded.</source>
+        <translation>无效的矢量图层，文件未加载。</translation>
+    </message>
+    <message>
+        <source>Load Raster Layer</source>
+        <translation>加载栅格图层</translation>
+    </message>
+    <message>
+        <source>Loading Raster Layer</source>
+        <translation>加载栅格图层</translation>
+    </message>
+    <message>
+        <source>This raster layer could be a DEM, do you want to register as a DEM?</source>
+        <translation>该栅格图层可能是高程数据（DEM），是否将其注册为 DEM？</translation>
+    </message>
+    <message>
+        <source>Invalid raster layer, file not loaded.</source>
+        <translation>无效的栅格图层，文件未加载。</translation>
+    </message>
+    <message>
+        <source>Load Mesh Layer</source>
+        <translation>加载网格图层</translation>
     </message>
 </context>
 <context>

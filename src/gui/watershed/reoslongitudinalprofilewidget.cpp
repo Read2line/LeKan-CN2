@@ -48,6 +48,15 @@ ReosLongitudinalProfileWidget::ReosLongitudinalProfileWidget( const ReosGuiConte
   setWindowFlag( Qt::Dialog );
   ui->mComboBoxDEM->setGisEngine( mMap->engine() );
 
+  ui->label_2->setVisible( false );
+  ui->mLabelWatershedName->setVisible( false );
+  ui->line->setVisible( false );
+  ui->label_5->setVisible( false );
+  ui->label->setVisible( false );
+  ui->mComboBoxDEM->setVisible( false );
+  ui->mWidgetToolStreamLine->setVisible( false );
+  ui->line_2->setVisible( false );
+
   ui->mSplitter->setStretchFactor( 0, 3 );
   ui->mSplitter->setStretchFactor( 1, 1 );
 

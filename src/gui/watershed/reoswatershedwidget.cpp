@@ -45,6 +45,7 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
   mMapToolMoveOutletPoint( new ReosMapToolMoveMapItem( guiContext.map() ) )
 {
   ui->setupUi( this );
+  ui->mAddRemoveHydraulicNetworkButton->setVisible( false );
 
   connect( parent, &ReosDockWidget::shown, this, &ReosWatershedWidget::onOpened );
   connect( parent, &ReosDockWidget::closed, this, &ReosWatershedWidget::onClosed );
@@ -67,7 +68,6 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
   toolBar->addAction( mActionDelineateWatershed );
   toolBar->addAction( mActionRemoveWatershed );
   toolBar->addAction( mActionLongitudinalProfile );
-  toolBar->addAction( mActionConcentrationTime );
   toolBar->addAction( mActionExportToVectorLayer );
 
   static_cast<QBoxLayout *>( layout() )->insertWidget( 0, toolBar );
@@ -90,7 +90,6 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
 
   std::unique_ptr<ReosMenuPopulator> menuPopulator = std::make_unique<ReosMenuPopulator>();
   menuPopulator->addAction( mActionLongitudinalProfile );
-  menuPopulator->addAction( mActionConcentrationTime );
   menuPopulator->addAction( mActionRemoveWatershed );
   menuPopulator->addAction( mActionExportThisToVectorLayer );
   mMapToolSelectWatershed->setContextMenuPopulator( menuPopulator.release() );
@@ -346,7 +345,6 @@ void ReosWatershedWidget::onTreeViewContextMenu( const QPoint &pos )
   QMenu contextMenu;
   contextMenu.addAction( mActionZoomToWatershed );
   contextMenu.addAction( mActionLongitudinalProfile );
-  contextMenu.addAction( mActionConcentrationTime );
   if ( ws->watershedType() != ReosWatershed::Residual )
     contextMenu.addAction( mActionRemoveWatershed );
   contextMenu.addAction( mActionExportThisToVectorLayer );

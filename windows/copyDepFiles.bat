@@ -8,6 +8,10 @@ xcopy /s /Y /D /I %QGIS_INSTALL%\plugins  "%REOS_INSTALL%\bin\qgisProvider"
 rem Copy all OSGeo4W runtime DLLs (handles updated versioned DLLs like proj_9_*, libssl-3-x64, icu*, etc.)
 copy /y "%OSGEO4W_ROOT%\bin\*.dll" "%REOS_INSTALL%\bin\"
 
+rem Remove unused PDAL / point cloud plugins that cause DLL entry-point popups on startup
+del /q "%REOS_INSTALL%\bin\libpdal_plugin_*.dll" 2>NUL
+del /q "%REOS_INSTALL%\bin\qgisProvider\*pdal*.dll" "%REOS_INSTALL%\bin\qgisProvider\*ept*.dll" "%REOS_INSTALL%\bin\qgisProvider\*copc*.dll" "%REOS_INSTALL%\bin\qgisProvider\*vpc*.dll" 2>NUL
+
 copy /v /y  %GMSH_BUILT%\lib\gmsh.dll "%REOS_INSTALL%\bin\gmsh.dll"
 if exist %MDAL_ROOT%\lib\mdal.dll copy /v /y %MDAL_ROOT%\lib\mdal.dll "%REOS_INSTALL%\bin\mdal.dll"
 if exist %MDAL_ROOT%\bin\mdal.dll copy /v /y %MDAL_ROOT%\bin\mdal.dll "%REOS_INSTALL%\bin\mdal.dll"

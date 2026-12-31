@@ -90,11 +90,10 @@ LekanMainWindow::LekanMainWindow( QWidget *parent )
 
   mDockHydraulicNetwork = new ReosHydraulicNetworkDockWidget( mHydraulicNetwork, guiContext );
   mDockHydraulicNetwork->setObjectName( QStringLiteral( "hydraulicDock" ) );
+  mDockHydraulicNetwork->hide();
 
   mHydraulicNetworkWidget = mDockHydraulicNetwork->hydraulicNetworkWidget();
   connect( mHydraulicNetworkWidget, &ReosHydraulicNetworkWidget::mapTimeStepChanged, this, &LekanMainWindow::onMapTimeStepChanged );
-  mMap->addSelectToolTarget( ReosHydraulicNetworkElement::staticType() );
-  addToolBar( mHydraulicNetworkWidget->structure2dToolBar() );
 
   mDockWatershed = new  ReosWatershedDockWidget( guiContext, mWatershedModule, mHydraulicNetwork );
   mDockWatershed->setObjectName( QStringLiteral( "watershedDock" ) );
@@ -105,7 +104,6 @@ LekanMainWindow::LekanMainWindow( QWidget *parent )
 
   addDockWidget( Qt::LeftDockWidgetArea, mGisDock );
   addDockWidget( Qt::RightDockWidgetArea, mDockWatershed );
-  addDockWidget( Qt::RightDockWidgetArea, mDockHydraulicNetwork );
   addDockWidget( Qt::TopDockWidgetArea, mMap->temporalControllerDockWidget() );
 
   mMap->setDefaultMapTool();
@@ -115,6 +113,8 @@ LekanMainWindow::LekanMainWindow( QWidget *parent )
   ReosSettings settings;
   restoreGeometry( settings.value( QStringLiteral( "Windows/MainWindow/geometry" ) ).toByteArray() );
   restoreState( settings.value( QStringLiteral( "Windows/MainWindow/state" ) ).toByteArray() );
+  mDockHydraulicNetwork->hide();
+  mDockWatershed->show();
 
   newProject();
 }
