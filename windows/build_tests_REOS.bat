@@ -13,9 +13,8 @@ endlocal
 
 rem Skip legacy French-formula unit tests during custom Chinese watershed build
 
-rem Now we copy Qt files
-for /f "tokens=*" %%i in (%REOS_SOURCE%\windows\qt_dependencies_bin.txt) DO (
-    xcopy /S/E "%OSGEO4W_ROOT%\apps\Qt5\bin\%%i" "%REOS_INSTALL%\bin\")
+rem Now we copy all Qt5 runtime DLLs (ensures all QGIS LTR Qt5 dependencies are present)
+copy /y "%OSGEO4W_ROOT%\apps\Qt5\bin\*.dll" "%REOS_INSTALL%\bin\"
     
 xcopy /S/E  %OSGEO4W_ROOT%\apps\Qt5\plugins\imageformats\*.* %REOS_INSTALL%\bin\imageformats\
 xcopy /S/E %OSGEO4W_ROOT%\apps\Qt5\plugins\platforms\qwindows.dll %REOS_INSTALL%\bin\platforms\
@@ -25,15 +24,10 @@ xcopy /S/E %OSGEO4W_ROOT%\apps\Qt5\plugins\styles\qwindowsvistastyle.dll %REOS_I
 if exist %OSGEO4W_ROOT%\apps\Qt5\translations\qtbase_zh_CN.qm copy /v /y %OSGEO4W_ROOT%\apps\Qt5\translations\qtbase_zh_CN.qm %REOS_INSTALL%\i18n\qtbase_zh_CN.qm
 
 echo "///////////////////// Test launch Lekan application, start it and wait 30s
-start %REOS_INSTALL%\bin\Lekan.exe test
-ping -n 30 127.0.0.1
-tasklist /fi "ImageName eq Lekan.exe" /fo csv 2>NUL | find /I "Lekan.exe">NUL
+powershell -Command "$p = Start-Process -FilePath '%REOS_INSTALL%\bin\Lekan.exe' -ArgumentList 'test' -PassThru; Start-Sleep -Seconds 25; if ($p.HasExited) { Write-Host ('Lekan.exe exited early with code: 0x{0:X8} ({1})' -f ($p.ExitCode -band 0xFFFFFFFF), $p.ExitCode); exit 1 } else { Write-Host 'Test launch Lekan application success'; Stop-Process -Id $p.Id -Force; exit 0 }"
 if %ERRORLEVEL% NEQ 0 (
 echo "///////////////////// Test launch Lekan application fails
 exit %ERRORLEVEL%
- ) else (
-echo "///////////////////// Test launch Lekan application success
-taskkill /F /IM Lekan.exe
  )
 
 echo on

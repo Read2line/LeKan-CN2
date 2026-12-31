@@ -2,15 +2,11 @@ setlocal
 set QGIS_INSTALL=%QGIS_BUILT%
 rem QGIS_INSTALL=%OSGEO4W_ROOT%\apps\qgis-dev
 
-copy /v /y %QGIS_INSTALL%\bin\qgis_3d.dll  "%REOS_INSTALL%\bin\qgis_3d.dll"
-copy /v /y %QGIS_INSTALL%\bin\qgis_analysis.dll  "%REOS_INSTALL%\bin\qgis_analysis.dll"
-copy /v /y %QGIS_INSTALL%\bin\qgis_app.dll  "%REOS_INSTALL%\bin\qgis_app.dll"
-copy /v /y %QGIS_INSTALL%\bin\qgis_core.dll  "%REOS_INSTALL%\bin\qgis_core.dll"
-copy /v /y %QGIS_INSTALL%\bin\qgis_gui.dll  "%REOS_INSTALL%\bin\qgis_gui.dll"
-copy /v /y %QGIS_INSTALL%\bin\qgis_native.dll  "%REOS_INSTALL%\bin\qgis_native.dll"
+copy /v /y %QGIS_INSTALL%\bin\*.dll "%REOS_INSTALL%\bin\"
 xcopy /s /Y /D /I %QGIS_INSTALL%\plugins  "%REOS_INSTALL%\bin\qgisProvider"
 
-copy /v /y %GDAL_ROOT%\bin\gdal*.dll "%REOS_INSTALL%\bin"
+rem Copy all OSGeo4W runtime DLLs (handles updated versioned DLLs like proj_9_*, libssl-3-x64, icu*, etc.)
+copy /y "%OSGEO4W_ROOT%\bin\*.dll" "%REOS_INSTALL%\bin\"
 
 copy /v /y  %GMSH_BUILT%\lib\gmsh.dll "%REOS_INSTALL%\bin\gmsh.dll"
 if exist %MDAL_ROOT%\lib\mdal.dll copy /v /y %MDAL_ROOT%\lib\mdal.dll "%REOS_INSTALL%\bin\mdal.dll"
@@ -18,10 +14,7 @@ if exist %MDAL_ROOT%\bin\mdal.dll copy /v /y %MDAL_ROOT%\bin\mdal.dll "%REOS_INS
 if not exist "%REOS_INSTALL%\bin\engines" mkdir "%REOS_INSTALL%\bin\engines"
 if exist %MDAL_ROOT%\lib\mdal.dll copy /v /y %MDAL_ROOT%\lib\mdal.dll "%REOS_INSTALL%\bin\engines\mdal.dll"
 if exist %MDAL_ROOT%\bin\mdal.dll copy /v /y %MDAL_ROOT%\bin\mdal.dll "%REOS_INSTALL%\bin\engines\mdal.dll"
-
-rem OSGEO Dependencies
-for /f "tokens=*" %%i in (%REOS_SOURCE%\windows\osgeo_dependencies_bin.txt) DO (
-     xcopy /S/E "%OSGEO4W_ROOT%\bin\%%i" "%REOS_INSTALL%\bin")
+if exist "%FORTRAN_COMPILER_PATH%\windows\redist\intel64_win\compiler\*.dll" copy /y "%FORTRAN_COMPILER_PATH%\windows\redist\intel64_win\compiler\*.dll" "%REOS_INSTALL%\bin\"
     
 rem QGIS resources
 robocopy %QGIS_INSTALL%\resources %REOS_INSTALL%\resources /E /S /NFL /NDL /NJH /NJS /nc /ns /np /Xd "%QGIS_INSTALL%\resources\opencl_programs" "%QGIS_INSTALL%\resources\server" "%QGIS_INSTALL%\resources\themes" "%QGIS_INSTALL%\resources\metadata-ISO" "%QGIS_INSTALL%\resources\data"
