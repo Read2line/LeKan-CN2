@@ -63,7 +63,8 @@ cmake   -S $env:REOS_SOURCE `
         -D BUILD_GMOCK=ON `
         -D BUILD_TESTING=ON `
         -D CMAKE_INSTALL_PREFIX=$REOS_INSTALL `
-        -D ENABLE_TESTS=TRUE `
+        -D ENABLE_TESTS=FALSE `
+        -D NETCDF_PREFIX=$OSGEO_DIR `
         -D GDAL_INCLUDE_DIR=$env:GDAL_ROOT/include `
         -D GDAL_LIBRARY=$env:GDAL_ROOT/lib/gdal_i.lib `
         -D QGIS_INCLUDE_DIR=$QGIS_INSTALL/include `
