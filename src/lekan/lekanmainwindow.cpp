@@ -34,6 +34,9 @@ email                : vcloarec@gmail.com projetreos@gmail.com
 #include "reoswatershedwidget.h"
 #include "reosrainfallregistery.h"
 #include "reosrunoffmodel.h"
+#include "reosguicontext.h"
+#include "reosplotwidget.h"
+#include "reosformwidget.h"
 #include "reosoverridecursor.h"
 
 #define PROJECT_FILE_MAGIC_NUMBER 19092014
