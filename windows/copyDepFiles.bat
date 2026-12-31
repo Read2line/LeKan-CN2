@@ -13,15 +13,18 @@ xcopy /s /Y /D /I %QGIS_INSTALL%\plugins  "%REOS_INSTALL%\bin\qgisProvider"
 copy /v /y %GDAL_ROOT%\bin\gdal*.dll "%REOS_INSTALL%\bin"
 
 copy /v /y  %GMSH_BUILT%\lib\gmsh.dll "%REOS_INSTALL%\bin\gmsh.dll"
-copy /v /y %MDAL_ROOT%\lib\mdal.dll  "%REOS_INSTALL%\bin\mdal.dll"
-copy /v /y %MDAL_ROOT%\lib\mdal.dll  "%REOS_INSTALL%\bin\engines\mdal.dll"
+if exist %MDAL_ROOT%\lib\mdal.dll copy /v /y %MDAL_ROOT%\lib\mdal.dll "%REOS_INSTALL%\bin\mdal.dll"
+if exist %MDAL_ROOT%\bin\mdal.dll copy /v /y %MDAL_ROOT%\bin\mdal.dll "%REOS_INSTALL%\bin\mdal.dll"
+if not exist "%REOS_INSTALL%\bin\engines" mkdir "%REOS_INSTALL%\bin\engines"
+if exist %MDAL_ROOT%\lib\mdal.dll copy /v /y %MDAL_ROOT%\lib\mdal.dll "%REOS_INSTALL%\bin\engines\mdal.dll"
+if exist %MDAL_ROOT%\bin\mdal.dll copy /v /y %MDAL_ROOT%\bin\mdal.dll "%REOS_INSTALL%\bin\engines\mdal.dll"
 
 rem OSGEO Dependencies
 for /f "tokens=*" %%i in (%REOS_SOURCE%\windows\osgeo_dependencies_bin.txt) DO (
      xcopy /S/E "%OSGEO4W_ROOT%\bin\%%i" "%REOS_INSTALL%\bin")
     
 rem QGIS resources
-robocopy %QGIS_SRC%\resources %REOS_INSTALL%\resources /E /S /NFL /NDL /NJH /NJS /nc /ns /np /Xd "%QGIS_SRC%\resources\opencl_programs" "%QGIS_SRC%\resources\server" "%QGIS_SRC%\resources\themes" "%QGIS_SRC%\resources\metadata-ISO" "%QGIS_SRC%\resources\data"
+robocopy %QGIS_INSTALL%\resources %REOS_INSTALL%\resources /E /S /NFL /NDL /NJH /NJS /nc /ns /np /Xd "%QGIS_INSTALL%\resources\opencl_programs" "%QGIS_INSTALL%\resources\server" "%QGIS_INSTALL%\resources\themes" "%QGIS_INSTALL%\resources\metadata-ISO" "%QGIS_INSTALL%\resources\data"
 
 rem QGIS translation files
 if exist %QGIS_INSTALL%\i18n\qgis_zh-Hans.qm copy /v /y %QGIS_INSTALL%\i18n\qgis_zh-Hans.qm %REOS_INSTALL%\i18n\qgis_zh_CN.qm

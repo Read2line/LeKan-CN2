@@ -58,6 +58,8 @@ Write-Host "===================================== Current PATH:"
 $env:Path
 
 
+$GMSH_LIB_PATH = if (Test-Path "$GMSH_INSTALL\lib\gmsh.dll.lib") { "$GMSH_INSTALL/lib/gmsh.dll.lib" } else { "$GMSH_INSTALL/lib/gmsh.lib" }
+
 cmake   -S $env:REOS_SOURCE `
 		-B . `
         -D BUILD_GMOCK=ON `
@@ -77,7 +79,7 @@ cmake   -S $env:REOS_SOURCE `
         -D QGIS_PROVIDERS_PATH=$QGIS_INSTALL/plugins `
         -D GMSH_INCLUDE_DIR=$GMSH_INSTALL/include `
         -D QGIS_APP_INCLUDE=$QGIS_SRC/src/app `
-        -D GMSH_LIB=$GMSH_INSTALL/lib/gmsh.lib `
+        -D GMSH_LIB=$GMSH_LIB_PATH `
         -D GTest_DIR=GTest_DIR-NOTFOUND `
         -D INSTALL_GTEST=ON `
         -D MDAL_INCLUDE_DIR=$env:MDAL_ROOT/include `
@@ -107,8 +109,8 @@ Write-Host "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!      Unable to build Reos"
 	exit $LastExitCode
 	}
 
-rm -r $REOS_INSTALL
-cmake --install .
+if (Test-Path $REOS_INSTALL) { Remove-Item -Recurse -Force $REOS_INSTALL }
+cmake --install . --config $env:BUILD_TYPE
 
 if ($LastExitCode -ne 0) {
 Write-Host "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!      Unable to Install Reos"

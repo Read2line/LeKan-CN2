@@ -22,6 +22,9 @@ $env:Path
 
 cmake   -S $mdal_source `
 		-B . `
+        -D CMAKE_PREFIX_PATH="$OSGEO_DIR" `
+        -D GDAL_INCLUDE_DIR="$OSGEO_DIR/include" `
+        -D GDAL_LIBRARY="$OSGEO_DIR/lib/gdal_i.lib" `
         -D BUILD_EXTERNAL_DRIVERS=FALSE `
         -D BUILD_PLY=TRUE `
         -D BUILD_SHARED=TRUE `
@@ -37,15 +40,22 @@ cmake   -S $mdal_source `
         -D WITH_HDF5=TRUE `
         -D WITH_NETCDF=TRUE `
         -D WITH_SQLITE3=TRUE `
-        -D WITH_XML=TRUE `
+        -D WITH_XML=TRUE
 
-cmake --build .  --config Release
+if ($LastExitCode -ne 0) { exit $LastExitCode }
 
-cmake --install .
+cmake --build .  --config Release --parallel
+if ($LastExitCode -ne 0) { exit $LastExitCode }
 
-Copy-Item '.\mdal\Release\mdal.lib' $MDAL_DIR\lib\mdal.lib
+cmake --install . --config Release
+if ($LastExitCode -ne 0) { exit $LastExitCode }
+
+New-Item -ItemType Directory -Force -Path "$MDAL_DIR\lib" | Out-Null
+if (Test-Path '.\mdal\Release\mdal.lib') { Copy-Item '.\mdal\Release\mdal.lib' "$MDAL_DIR\lib\mdal.lib" -Force }
+if (Test-Path '.\mdal\Release\mdal.dll') { Copy-Item '.\mdal\Release\mdal.dll' "$MDAL_DIR\lib\mdal.dll" -Force }
+if (Test-Path "$MDAL_DIR\bin\mdal.dll") { Copy-Item "$MDAL_DIR\bin\mdal.dll" "$MDAL_DIR\lib\mdal.dll" -Force }
 
 cd ..
 
-Remove-Item MDAL_building -Recurse
+Remove-Item MDAL_building -Recurse -Force
 
