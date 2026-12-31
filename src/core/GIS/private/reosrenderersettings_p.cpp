@@ -144,7 +144,7 @@ static bool reprojectToLayerExtent( const QgsMapLayer *ml, const QgsCoordinateTr
   }
   catch ( QgsCsException & )
   {
-    QgsDebugMsg( QStringLiteral( "Transform error caught" ) );
+    QgsDebugMsgLevel( QStringLiteral( "Transform error caught" ), 2 );
     extent = QgsRectangle( std::numeric_limits<double>::lowest(), std::numeric_limits<double>::lowest(), std::numeric_limits<double>::max(), std::numeric_limits<double>::max() );
     r2 = QgsRectangle( std::numeric_limits<double>::lowest(), std::numeric_limits<double>::lowest(), std::numeric_limits<double>::max(), std::numeric_limits<double>::max() );
     res = false;
