@@ -37,7 +37,7 @@ Write-Host "================================================="
     --local-package-dir "$env:APPDATA/OSGeo4W-Packages" `
     --menu-name "QGIS LTR" `
     --no-desktop `
-    --packages qgis-ltr-deps,qt5-devel,qt5-tools,netcdf-devel `
+    --packages "qgis-ltr-deps,qt5-devel,qt5-tools,netcdf-devel,geos-devel,gdal-devel,proj-devel,sqlite3-devel,spatialite-devel,libspatialindex-devel,qwt-devel-qt5,qca-qt5-devel,qtkeychain-qt5-devel,qscintilla-qt5-devel,fcgi-devel,expat-devel,libzip-devel,gsl-devel,libiconv-devel" `
     --root $osgeo_root_install `
     --quiet-mode `
     --site "http://download.osgeo.org/osgeo4w/v2" `
@@ -45,6 +45,10 @@ Write-Host "================================================="
 | out-null
 
 Write-Host "=== Finished installing OSGEO dependencies..."
+ls $osgeo_root_install\apps
+Test-Path "$osgeo_root_install\include\geos_c.h"
+Test-Path "$osgeo_root_install\include\netcdf.h"
+Test-Path "$osgeo_root_install\apps\Qt5\lib\cmake\Qt5\Qt5Config.cmake"
 
 Set-Location $starter_path
 
