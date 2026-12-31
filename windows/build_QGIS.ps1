@@ -5,8 +5,8 @@ $env:QGIS_SRC=Get-Location
 
 $OSGEO_DIR=$env:OSGEO4W_ROOT
 $BUILDCONF="Release"
-$PYTHONHOME=Join-Path $OSGEO_DIR "apps\Python39"
-Write-Host "=== Python HOME"
+$PYTHONHOME=(Get-ChildItem (Join-Path $OSGEO_DIR "apps\Python3*") -Directory | Select-Object -First 1).FullName
+Write-Host "=== Python HOME: $PYTHONHOME"
 ls $PYTHONHOME
 
 Write-Host "=== Start building QGIS ..."
@@ -59,7 +59,7 @@ cmake   -S $env:QGIS_SRC `
 		-D SQLITE3_LIBRARY=$OSGEO_DIR/lib/sqlite3_i.lib `
 		-D SPATIALITE_LIBRARY=$OSGEO_DIR/lib/spatialite_i.lib `
 		-D SPATIALINDEX_LIBRARY=$OSGEO_DIR/lib/spatialindex-64.lib `
-		-D Python_EXECUTABLE=$OSGEO_DIR/apps/python39/python3.exe `
+		-D Python_EXECUTABLE=$PYTHONHOME/python3.exe `
 		-D SIP_MODULE_EXECUTABLE=$PYTHONHOME/Scripts/sip-module.exe `
 		-D PYUIC_PROGRAM=$PYTHONHOME/Scripts/pyuic5.exe `
 		-D PYRCC_PROGRAM=$PYTHONHOME/Scripts/pyrcc5.exe `
@@ -76,8 +76,10 @@ cmake   -S $env:QGIS_SRC `
 		-D QWT_LIBRARY=$OSGEO_DIR/apps/Qt5/lib/qwt.lib `
 		-D QSCINTILLA_LIBRARY=$OSGEO_DIR/apps/Qt5/lib/qscintilla2.lib
 		
-cmake --build .  --config Release
+cmake --build .  --config Release --parallel
+if ($LastExitCode -ne 0) { exit $LastExitCode }
 cmake --install .
+if ($LastExitCode -ne 0) { exit $LastExitCode }
 
 cd ..
 

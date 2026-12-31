@@ -57,7 +57,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: ${{env.OSGEO4W_ROOT}}
-        key: ${{ runner.os }}-osgeo4w
+        key: ${{ runner.os }}-osgeo4w-qt5-v2
         
     - name: load OSGEO dependencies
       if: steps.cache-osgeo.outputs.cache-hit != 'true'

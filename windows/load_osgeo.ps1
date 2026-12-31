@@ -37,7 +37,7 @@ Write-Host "================================================="
     --local-package-dir "$env:APPDATA/OSGeo4W-Packages" `
     --menu-name "QGIS LTR" `
     --no-desktop `
-    --packages qgis-deps `
+    --packages qgis-ltr-deps,qt5-devel,qt5-tools,netcdf-devel `
     --root $osgeo_root_install `
     --quiet-mode `
     --site "http://download.osgeo.org/osgeo4w/v2" `
