@@ -665,7 +665,7 @@ void ReosMapTool_p::keyPressEvent( QKeyEvent *e )
 
 QString ReosMapTool_p::mapCrs() const
 {
-  return canvas()->mapSettings().destinationCrs().toWkt( QgsCoordinateReferenceSystem::WKT_PREFERRED );
+  return canvas()->mapSettings().destinationCrs().toWkt( Qgis::CrsWktVariant::Preferred );
 }
 
 

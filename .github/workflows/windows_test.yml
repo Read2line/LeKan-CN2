@@ -77,20 +77,7 @@ jobs:
         path: ${{env.OSGEO4W_ROOT}}
         key: ${{ runner.os }}-osgeo4w-qt5-v4
       
-    - name: clone QGIS
-      uses: actions/checkout@v4
-      with:
-        repository: vcloarec/QGIS
-        path: QGIS
-        ref: forLekan2.3.0
-    
-    - name: check QGIS hash
-      id: getQgisHash
-      run: |
-          cd QGIS
-          $QGIS_HASH=git rev-parse HEAD
-          echo "qgis_hash=$QGIS_HASH" >> $env:GITHUB_ENV
-          
+    # Skipped clone QGIS: using prebuilt qgis-ltr + qgis-ltr-devel from OSGeo4W
     - name: clone MDAL
       uses: actions/checkout@v4
       with:
@@ -127,7 +114,7 @@ jobs:
     - name: Setup Intel Fortran
       uses: modflowpy/install-intelfortran-action@v1
       with:
-        cache: false
+        cache: true
         
     - name: Restore GMSH cache
       id: cache-gmsh
@@ -150,11 +137,7 @@ jobs:
     - name: config FORTRAN path
       run: echo "FORTRAN_COMPILER_PATH=${{env.INTEL_HPCKIT_INSTALL_PATH}}\compiler\${{env.INTEL_COMPILER_VERSION}}" >> $env:GITHUB_ENV
 
-    - name: install hecras
-      run:  |
-          Invoke-WebRequest -Uri "https://github.com/HydrologicEngineeringCenter/hec-downloads/releases/download/1.0.26/HEC-RAS_631_Setup.exe" -OutFile "hec_inst.exe"
-          Start-Process hec_inst.exe -ArgumentList "/S /v/qn" -Wait
-          ls
+    # Skipped install hecras (only needed for disabled ctest)
     
     - name: build and test REOS
       run:  ./windows/build_tests_REOS.bat

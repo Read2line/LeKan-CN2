@@ -61,6 +61,7 @@ class ReosMeshDataProvider_p: public QgsMeshDataProvider
     //! Dataset handling
   public:
     bool addDataset( const QString & ) override {return false;}
+    bool removeDatasetGroup( int ) override {return false;}
     QStringList extraDatasets() const override {return QStringList();}
     int datasetGroupCount() const override;
     int datasetCount( int groupIndex ) const override;

@@ -777,12 +777,12 @@ void ReosMeshFrame_p::update3DRenderer()
   symbol->setLevelOfDetailIndex( 0 );
 
   symbol->setVerticalScale( mVerticaleSCale );
-  symbol->setRenderingStyle( static_cast<QgsMesh3DSymbol::RenderingStyle>( QgsMesh3DSymbol::ColorRamp ) );
+  symbol->setRenderingStyle( QgsMesh3DSymbol::RenderingStyle::ColorRamp );
   symbol->setSingleMeshColor( Qt::blue );
   symbol->setVerticalDatasetGroupIndex( verticalIndex );
   symbol->setIsVerticalMagnitudeRelative( false );
 
-  if ( symbol->renderingStyle() == QgsMesh3DSymbol::ColorRamp )
+  if ( symbol->renderingStyle() == QgsMesh3DSymbol::RenderingStyle::ColorRamp )
   {
     QgsColorRampShader ramp = scalarSettings.colorRampShader();
     symbol->setColorRampShader( ramp );
@@ -1267,7 +1267,7 @@ void ReosMeshFrame_p::generateMesh( const ReosMeshFrameData &data )
 
 QString ReosMeshFrame_p::crs() const
 {
-  return mMeshDataProvider->crs().toWkt( QgsCoordinateReferenceSystem::WKT_PREFERRED_SIMPLIFIED );
+  return mMeshDataProvider->crs().toWkt( Qgis::CrsWktVariant::PreferredSimplified );
 }
 
 QObject *ReosMeshFrame_p::data() const
@@ -1285,7 +1285,7 @@ ReosMapExtent ReosMeshFrame_p::extent() const
   if ( mMeshLayer )
   {
     ReosMapExtent ret( mMeshLayer->extent().toRectF() );
-    ret.setCrs( mMeshLayer->crs().toWkt( QgsCoordinateReferenceSystem::WKT_PREFERRED ) );
+    ret.setCrs( mMeshLayer->crs().toWkt( Qgis::CrsWktVariant::Preferred ) );
 
     return ret;
   }
@@ -1911,7 +1911,7 @@ QgsMeshDataset *ReosResultDatasetGroup::dataset( int index ) const
 
 QgsMeshDatasetGroup::Type ReosResultDatasetGroup::type() const
 {
-  return QgsMeshDatasetGroup::None;
+  return QgsMeshDatasetGroup::Unknown;
 }
 
 ReosRendererMeshMapTimeStamp_p::ReosRendererMeshMapTimeStamp_p(
