@@ -474,49 +474,6 @@ void ReosWatershed::setProfile( const QPolygonF &profile )
   emit dataChanged();
 }
 
-static void sichuanRdpSimplify( const QVector<QPointF> &normPts, int firstIdx, int lastIdx, double eps, QVector<bool> &keep )
-{
-  if ( lastIdx <= firstIdx + 1 )
-    return;
-
-  const QPointF &a = normPts.at( firstIdx );
-  const QPointF &b = normPts.at( lastIdx );
-  const double dx = b.x() - a.x();
-  const double dy = b.y() - a.y();
-  const double lenSq = dx * dx + dy * dy;
-
-  double maxDist = -1.0;
-  int bestIdx = -1;
-  for ( int i = firstIdx + 1; i < lastIdx; ++i )
-  {
-    const QPointF &p = normPts.at( i );
-    double dist = 0.0;
-    if ( lenSq <= 1e-18 )
-    {
-      const double px = p.x() - a.x();
-      const double py = p.y() - a.y();
-      dist = std::sqrt( px * px + py * py );
-    }
-    else
-    {
-      const double cross = std::fabs( dx * ( a.y() - p.y() ) - ( a.x() - p.x() ) * dy );
-      dist = cross / std::sqrt( lenSq );
-    }
-    if ( dist > maxDist )
-    {
-      maxDist = dist;
-      bestIdx = i;
-    }
-  }
-
-  if ( maxDist > eps && bestIdx > firstIdx && bestIdx < lastIdx )
-  {
-    keep[bestIdx] = true;
-    sichuanRdpSimplify( normPts, firstIdx, bestIdx, eps, keep );
-    sichuanRdpSimplify( normPts, bestIdx, lastIdx, eps, keep );
-  }
-}
-
 QPolygonF ReosWatershed::buildSichuanSlopeProfile( const QPolygonF &rawDemProfile )
 {
   // 1. 过滤无效值及反坡点（严格保证顺流里程递增且高程单调不增）
@@ -561,59 +518,57 @@ QPolygonF ReosWatershed::buildSichuanSlopeProfile( const QPolygonF &rawDemProfil
     mono.append( QPointF( rawLast.x(), std::min( rawLast.y(), minY ) ) );
   }
 
-  if ( mono.size() <= 12 )
+  if ( mono.size() < 2 )
     return mono;
 
-  // 2. 基于归一化 Douglas-Peucker 自动提取坡度变化转折点（8~22 个特征点）
+  // 2. 按 1.0 km ~ 1.5 km（目标步长 1250 m）均匀取点，分段线性插值高程
   const double x0 = mono.first().x();
   const double totalL = mono.last().x() - x0;
-  const double yMax = mono.first().y();
-  const double yMin = mono.last().y();
-  const double totalDrop = yMax - yMin;
+  if ( totalL <= 0.0 )
+    return mono;
 
-  if ( totalL <= 0.0 || totalDrop <= 0.0 )
+  int segments = 1;
+  if ( totalL > 1500.0 )
   {
-    QPolygonF simple;
-    simple.append( mono.first() );
-    simple.append( mono.last() );
-    return simple;
+    segments = std::max( 1, static_cast<int>( std::round( totalL / 1250.0 ) ) );
+  }
+  else
+  {
+    if ( mono.size() <= 8 )
+      return mono;
+    segments = 6;
   }
 
-  QVector<QPointF> normPts;
-  normPts.reserve( mono.size() );
-  for ( const QPointF &pt : mono )
-  {
-    normPts.append( QPointF( ( pt.x() - x0 ) / totalL, ( pt.y() - yMin ) / totalDrop ) );
-  }
-
-  double eps = 0.015;
-  QVector<bool> keep( mono.size(), false );
-  for ( int attempt = 0; attempt < 8; ++attempt )
-  {
-    keep.fill( false );
-    keep[0] = true;
-    keep[mono.size() - 1] = true;
-    sichuanRdpSimplify( normPts, 0, mono.size() - 1, eps, keep );
-
-    int count = 0;
-    for ( bool k : keep )
-      if ( k ) ++count;
-
-    if ( count > 22 )
-      eps *= 1.35;
-    else if ( count < 6 && eps > 0.002 )
-      eps *= 0.65;
-    else
-      break;
-  }
+  const double step = totalL / static_cast<double>( segments );
 
   QPolygonF result;
-  for ( int i = 0; i < mono.size(); ++i )
+  result.reserve( segments + 1 );
+  result.append( mono.first() );
+
+  int cursor = 0;
+  for ( int k = 1; k < segments; ++k )
   {
-    if ( keep.at( i ) )
-      result.append( mono.at( i ) );
+    const double targetX = x0 + k * step;
+    while ( cursor + 1 < mono.size() - 1 && mono.at( cursor + 1 ).x() < targetX )
+      ++cursor;
+
+    const QPointF &p1 = mono.at( cursor );
+    const QPointF &p2 = mono.at( cursor + 1 );
+    double interpY = p1.y();
+    const double segDx = p2.x() - p1.x();
+    if ( segDx > 0.0 )
+    {
+      const double t = std::clamp( ( targetX - p1.x() ) / segDx, 0.0, 1.0 );
+      interpY = p1.y() + t * ( p2.y() - p1.y() );
+    }
+    // 再次确保无数值误差导致的反坡
+    if ( interpY > result.last().y() )
+      interpY = result.last().y();
+
+    result.append( QPointF( targetX, interpY ) );
   }
 
+  result.append( mono.last() );
   return result;
 }
 

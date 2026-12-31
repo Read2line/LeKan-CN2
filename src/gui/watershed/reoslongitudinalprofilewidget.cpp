@@ -60,6 +60,7 @@ ReosLongitudinalProfileWidget::ReosLongitudinalProfileWidget( const ReosGuiConte
 
   ui->mSplitter->setStretchFactor( 0, 2 );
   ui->mSplitter->setStretchFactor( 1, 1 );
+  ui->verticalLayoutWidget->setMinimumWidth( 460 );
 
 //**** set up editable profile
   mDemCurve = new ReosPlotCurve( tr( "Profile on current DEM" ), QColor( 0, 155, 242 ), 3 );
@@ -69,7 +70,8 @@ ReosLongitudinalProfileWidget::ReosLongitudinalProfileWidget( const ReosGuiConte
   ui->mPlotWidget->addPlotItem( mProfile );
   ui->mPlotWidget->setMagnifierType( ReosPlotWidget::normalMagnifier );
   ui->mProfileTableView->setModel( mProfile->tableModel() );
-  ui->mProfileTableView->horizontalHeader()->setSectionResizeMode( QHeaderView::ResizeToContents );
+  ui->mProfileTableView->horizontalHeader()->setMinimumSectionSize( 76 );
+  ui->mProfileTableView->horizontalHeader()->setSectionResizeMode( QHeaderView::Stretch );
 
   ui->mPlotWidget->addPlotItem( mDemCurve );
 

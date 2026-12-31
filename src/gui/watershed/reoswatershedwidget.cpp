@@ -3,6 +3,8 @@
 
 #include <QMenu>
 #include <QMessageBox>
+#include <QLabel>
+#include <algorithm>
 
 #include "reosmaptool.h"
 #include "reossettings.h"
@@ -57,6 +59,31 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
   ui->mParameterSlopeWidget->setDefaultName( tr( "Average Slope" ) );
   ui->mParameterNameWidget->setDefaultName( tr( "Watershed name" ) );
   ui->mParameterAverageElevationWidget->setDefaultName( tr( "Average elevation" ) );
+
+  const QList<ReosParameterWidget *> paramWidgets =
+  {
+    ui->mParameterNameWidget,
+    ui->mParameterSlopeWidget,
+    ui->mParameterAreaWidget,
+    ui->mParameterAverageElevationWidget
+  };
+  int maxLabelWidth = 88;
+  for ( ReosParameterWidget *pw : paramWidgets )
+  {
+    if ( pw->layout() && pw->layout()->count() > 0 )
+    {
+      if ( QLabel *lbl = qobject_cast<QLabel *>( pw->layout()->itemAt( 0 )->widget() ) )
+        maxLabelWidth = std::max( maxLabelWidth, lbl->sizeHint().width() );
+    }
+  }
+  for ( ReosParameterWidget *pw : paramWidgets )
+  {
+    if ( pw->layout() && pw->layout()->count() > 0 )
+    {
+      if ( QLabel *lbl = qobject_cast<QLabel *>( pw->layout()->itemAt( 0 )->widget() ) )
+        lbl->setFixedWidth( maxLabelWidth );
+    }
+  }
 
   mActionDelineateWatershed->setCheckable( true );
   mActionLongitudinalProfile->setCheckable( true );
