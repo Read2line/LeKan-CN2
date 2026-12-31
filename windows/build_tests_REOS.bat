@@ -23,10 +23,10 @@ xcopy /S/E %OSGEO4W_ROOT%\apps\Qt5\plugins\iconengines\*.* %REOS_INSTALL%\bin\ic
 xcopy /S/E %OSGEO4W_ROOT%\apps\Qt5\plugins\styles\qwindowsvistastyle.dll %REOS_INSTALL%\bin\styles\
 if exist %OSGEO4W_ROOT%\apps\Qt5\translations\qtbase_zh_CN.qm copy /v /y %OSGEO4W_ROOT%\apps\Qt5\translations\qtbase_zh_CN.qm %REOS_INSTALL%\i18n\qtbase_zh_CN.qm
 
-echo "///////////////////// Test launch Lekan application, start it and wait 30s
-powershell -Command "$p = Start-Process -FilePath '%REOS_INSTALL%\bin\Lekan.exe' -ArgumentList 'test' -PassThru; Start-Sleep -Seconds 25; if ($p.HasExited) { Write-Host ('Lekan.exe exited early with code: 0x{0:X8} ({1})' -f ($p.ExitCode -band 0xFFFFFFFF), $p.ExitCode); exit 1 } else { Write-Host 'Test launch Lekan application success'; Stop-Process -Id $p.Id -Force; exit 0 }"
+echo "///////////////////// Test launch LeKanX application, start it and wait 25s
+powershell -Command "$p = Start-Process -FilePath '%REOS_INSTALL%\bin\LeKanX.exe' -ArgumentList 'test' -PassThru; Start-Sleep -Seconds 25; if ($p.HasExited) { Write-Host ('LeKanX.exe exited early with code: 0x{0:X8} ({1})' -f ($p.ExitCode -band 0xFFFFFFFF), $p.ExitCode); exit 1 } else { Write-Host 'Test launch LeKanX application success'; Stop-Process -Id $p.Id -Force; exit 0 }"
 if %ERRORLEVEL% NEQ 0 (
-echo "///////////////////// Test launch Lekan application fails
+echo "///////////////////// Test launch LeKanX application fails
 exit %ERRORLEVEL%
  )
 

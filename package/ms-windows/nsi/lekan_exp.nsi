@@ -21,11 +21,11 @@ Unicode True
   SetCompressor /SOLID lzma
 
   ;Name and file
-  Name "Lekan exp"
-  OutFile "${PACKAGE_SOURCE}\Lekan-${LEKAN_VERSION}-install-win64.exe"
+  Name "LeKanX"
+  OutFile "${PACKAGE_SOURCE}\LeKanX-${LEKAN_VERSION}-install-win64.exe"
 
   ;Default installation folder
-  InstallDir "$PROGRAMFILES64\ReosProject-exp"
+  InstallDir "$PROGRAMFILES64\LeKanX"
   
   ;Get installation folder from registry if available
   ;InstallDirRegKey HKCU "Software\Modern UI Test" ""
@@ -44,12 +44,11 @@ Unicode True
   
   ;Finish page action
 Function finishpageaction
-CreateShortcut "$desktop\Lekan exp.lnk" "$instdir\bin\Lekan.exe"
+CreateShortcut "$desktop\LeKanX.lnk" "$instdir\bin\LeKanX.exe"
 FunctionEnd
 
 !define MUI_FINISHPAGE_SHOWREADME ""
-!define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Create shortcut on the desktop"
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "创建桌面快捷方式 (LeKanX)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION finishpageaction 
 
 ;--------------------------------
@@ -69,8 +68,8 @@ FunctionEnd
   
 ;-------------------------
 ;  Languages Files
+  !insertmacro MUI_LANGUAGE "SimpChinese"
   !insertmacro MUI_LANGUAGE "English"
-  !insertmacro MUI_LANGUAGE "French"
 
 ;--------------------------------
 ;Installer Sections
@@ -83,21 +82,21 @@ Section "Install" SecInstall
   File /r "${PATH_TO_FILES}\*.*"
 
   ;Store installation folder
-  WriteRegStr HKLM "Lekan exp 2" "" $INSTDIR
+  WriteRegStr HKLM "Software\LeKanX" "" $INSTDIR
   
   ;Create uninstaller
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\LekanExp2" \
-                 "DisplayName" "Lekan exp 2"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\LekanExp2" \
-                 "UninstallString" "$\"$INSTDIR\uninstall.exe$\""
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\LeKanX" \
+                 "DisplayName" "LeKanX"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\LeKanX" \
+                 "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
   
   
 !insertmacro MUI_STARTMENU_WRITE_BEGIN 0 ;This macro sets $SMDir and skips to MUI_STARTMENU_WRITE_END if the "Don't create shortcuts" checkbox is checked... 
 CreateDirectory "$SMPROGRAMS\$SMDir"
 SetOutPath "$INSTDIR\bin"
-CreateShortCut "$SMPROGRAMS\$SMDir\Lekan exp.lnk" "$INSTDIR\bin\Lekan.exe"
+CreateShortCut "$SMPROGRAMS\$SMDir\LeKanX.lnk" "$INSTDIR\bin\LeKanX.exe"
 !insertmacro MUI_STARTMENU_WRITE_END
 
 SectionEnd
@@ -116,9 +115,11 @@ Section "Uninstall"
   
   RMDir "$INSTDIR"
     
-  Delete "$SMPROGRAMS\$SMDir\Lekan exp.lnk"
+  Delete "$desktop\LeKanX.lnk"
+  Delete "$SMPROGRAMS\$SMDir\LeKanX.lnk"
   RMDir "$SMPROGRAMS\$SMDir"
 
-  DeleteRegKey /ifempty HKCU "Lekan"
+  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\LeKanX"
+  DeleteRegKey /ifempty HKLM "Software\LeKanX"
 
 SectionEnd

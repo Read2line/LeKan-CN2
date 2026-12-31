@@ -79,8 +79,8 @@ int main( int argc, char *argv[] )
 
 #endif
 
-  QCoreApplication::setOrganizationName( QStringLiteral( "ReosProject" ) );
-  QCoreApplication::setApplicationName( QStringLiteral( "Lekan" ) );
+  QCoreApplication::setOrganizationName( QStringLiteral( "LeKanX" ) );
+  QCoreApplication::setApplicationName( QStringLiteral( "LeKanX" ) );
 
   QApplication::setStyle( QStyleFactory::create( "fusion" ) );
 

@@ -148,6 +148,20 @@ jobs:
           script-file: ${{github.workspace}}/package/ms-windows/nsi/lekan_exp.nsi
           arguments: "/V4"
           
+    - name: Create portable zip
+      run: |
+          $launcherLines = @(
+            'Set fso = CreateObject("Scripting.FileSystemObject")',
+            'Set sh = CreateObject("WScript.Shell")',
+            'baseDir = fso.GetParentFolderName(WScript.ScriptFullName)',
+            'sh.CurrentDirectory = baseDir & "\bin"',
+            'sh.Run """" & baseDir & "\bin\LeKanX.exe""", 1, False'
+          )
+          Set-Content -Path "${{env.REOS_INSTALL}}\LeKanX.vbs" -Value $launcherLines -Encoding ASCII
+          $portableZip = "${{env.NSI_DESTINATION}}\LeKanX-${{env.LEKAN_EXPERIMENTAL_VERSION}}-portable-win64.zip"
+          if (Test-Path $portableZip) { Remove-Item $portableZip -Force }
+          Compress-Archive -Path "${{env.REOS_INSTALL}}\*" -DestinationPath $portableZip -CompressionLevel Optimal
+
     - name: Check installer
       run:  |
           ls
@@ -156,8 +170,11 @@ jobs:
     - name: Archive installer
       uses: actions/upload-artifact@v4
       with:
-        name: Lekan Windows Installer
-        path: ${{env.NSI_DESTINATION}}\Lekan-${{env.LEKAN_EXPERIMENTAL_VERSION}}-install-win64.exe
-      
-      
-      
+        name: LeKanX Windows Installer
+        path: ${{env.NSI_DESTINATION}}\LeKanX-${{env.LEKAN_EXPERIMENTAL_VERSION}}-install-win64.exe
+
+    - name: Archive portable
+      uses: actions/upload-artifact@v4
+      with:
+        name: LeKanX Windows Portable
+        path: ${{env.NSI_DESTINATION}}\LeKanX-${{env.LEKAN_EXPERIMENTAL_VERSION}}-portable-win64.zip

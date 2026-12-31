@@ -32,14 +32,9 @@ class ReosModule;
 class ReosMap;
 class ReosGisEngine;
 class ReosWatershedModule;
-class ReosHydraulicNetwork;
 class ReosDelineatingWatershedWidget;
-class ReosRainfallManager;
-class ReosRunoffManager;
 class ReosWatershedDockWidget;
-class ReosHydraulicNetworkDockWidget;
 class ReosWatershedWidget;
-class ReosHydraulicNetworkWidget;
 
 class LekanMainWindow : public ReosMainWindow
 {
@@ -71,12 +66,9 @@ class LekanMainWindow : public ReosMainWindow
     ReosMap *mMap = nullptr;
     ReosWatershedModule *mWatershedModule = nullptr;
     ReosWatershedWidget *mWatershedWidget = nullptr;
-    ReosHydraulicNetwork *mHydraulicNetwork = nullptr;
-    ReosHydraulicNetworkWidget *mHydraulicNetworkWidget = nullptr;
 
     QDockWidget *mGisDock = nullptr;
     ReosWatershedDockWidget *mDockWatershed = nullptr;
-    ReosHydraulicNetworkDockWidget *mDockHydraulicNetwork = nullptr;
     QDockWidget *mDockMessageBox = nullptr;
 
     QList<QMenu *> specificMenus() override;

@@ -245,10 +245,13 @@ void ReosWatershedWidget::onRemoveWatershed()
 
   mMapToolEditDelineating->setMapPolygon( nullptr );
 
-  if ( wsResid )
-    mHydraulicNetwork->removeElement( associatedNetworkNode( wsResid ) );
+  if ( mHydraulicNetwork )
+  {
+    if ( wsResid )
+      mHydraulicNetwork->removeElement( associatedNetworkNode( wsResid ) );
 
-  mHydraulicNetwork->removeElement( currentNetworkNode() );
+    mHydraulicNetwork->removeElement( currentNetworkNode() );
+  }
   mModelWatershed->removeWatershed( currentIndex );
   MapWatersheds::iterator it = mMapWatersheds.find( ws );
   if ( it != mMapWatersheds.end() )
@@ -554,6 +557,9 @@ ReosHydrographNodeWatershed *ReosWatershedWidget::currentNetworkNode() const
 
 ReosHydrographNodeWatershed *ReosWatershedWidget::associatedNetworkNode( ReosWatershed *watershed ) const
 {
+  if ( !mHydraulicNetwork )
+    return nullptr;
+
   QList<ReosHydraulicNetworkElement *> watershedHydrographSource =
     mHydraulicNetwork->hydraulicNetworkElements( ReosHydrographNodeWatershed::staticType() );
 

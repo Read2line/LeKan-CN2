@@ -91,6 +91,22 @@
         <translation>关闭</translation>
     </message>
     <message>
+        <source>New project</source>
+        <translation>新建工程</translation>
+    </message>
+    <message>
+        <source>Save current project?</source>
+        <translation>是否保存当前工程？</translation>
+    </message>
+    <message>
+        <source>Closing current project</source>
+        <translation>关闭当前工程</translation>
+    </message>
+    <message>
+        <source>The current project has been modified, do you want to save it?</source>
+        <translation>当前工程已修改，是否保存？</translation>
+    </message>
+    <message>
         <source>Current project has been modified. Do you want to save it?</source>
         <translation>当前工程已修改，是否保存？</translation>
     </message>
@@ -354,12 +370,30 @@ It is not possible to have hydraulic watershed node for both downstream watershe
         <translation>未选择 DEM 图层</translation>
     </message>
     <message>
+        <source>Load Raster DEM Layer</source>
+        <translation>加载 DEM 栅格图层</translation>
+    </message>
+    <message>
+        <source>Loading Raster DEM Layer</source>
+        <translation>加载 DEM 栅格图层</translation>
+    </message>
+    <message>
+        <source>This layer is not recognized as a possible DEM, do you want to load it?</source>
+        <translation>该图层未被识别为有效的 DEM 高程数据，是否仍要加载？</translation>
+    </message>
+    <message>
         <source>Loading Raster Layer</source>
         <translation>加载栅格图层</translation>
     </message>
     <message>
         <source>Invalid raster layer, file not loaded.</source>
         <translation>无效的栅格图层，文件未加载。</translation>
+    </message>
+    <message>
+        <source>This watershed intersects existing watershed(s)
+Adjust new watershed?</source>
+        <translation>当前流域与已有流域相交，
+是否自动调整新流域边界？</translation>
     </message>
 </context>
 <context>
@@ -650,12 +684,36 @@ It is not possible to have hydraulic watershed node for both downstream watershe
         <translation>导出流域边界多边形</translation>
     </message>
     <message>
+        <source>Export watershed longest path</source>
+        <translation>导出最长河道路径</translation>
+    </message>
+    <message>
         <source>Export longest path</source>
         <translation>导出最长河道线</translation>
     </message>
     <message>
         <source>File name</source>
         <translation>文件路径</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>Area</source>
+        <translation>面积</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>河长</translation>
+    </message>
+    <message>
+        <source>Slope</source>
+        <translation>比降</translation>
+    </message>
+    <message>
+        <source>Drop</source>
+        <translation>落差</translation>
     </message>
 </context>
 <context>
@@ -723,6 +781,26 @@ It is not possible to have hydraulic watershed node for both downstream watershe
     <message>
         <source>Load Mesh Layer</source>
         <translation>加载网格图层</translation>
+    </message>
+    <message>
+        <source>Load QGIS Project</source>
+        <translation>加载 QGIS 工程</translation>
+    </message>
+    <message>
+        <source>Project coordinate reference system</source>
+        <translation>工程坐标系设置</translation>
+    </message>
+    <message>
+        <source>Digital Elevation Model</source>
+        <translation>数字高程模型 (DEM)</translation>
+    </message>
+    <message>
+        <source>Register Layer as DEM</source>
+        <translation>注册为 DEM 图层</translation>
+    </message>
+    <message>
+        <source>This layer is not recognized as a possible DEM</source>
+        <translation>该图层无法识别为有效的 DEM 高程图层</translation>
     </message>
 </context>
 <context>

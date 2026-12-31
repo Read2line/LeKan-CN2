@@ -32,14 +32,8 @@ email                : vcloarec@gmail.com projetreos@gmail.com
 #include "reoswatershedmodule.h"
 #include "reosdelineatingwatershedwidget.h"
 #include "reoswatershedwidget.h"
-#include "reosrainfallmanager.h"
-#include "reosrainfallmodel.h"
 #include "reosrainfallregistery.h"
-#include "reosrunoffmanager.h"
 #include "reosrunoffmodel.h"
-#include "reoshydraulicnetwork.h"
-#include "reoshydraulicnetworkwidget.h"
-#include "reosstructure2dtoolbar.h"
 #include "reosoverridecursor.h"
 
 #define PROJECT_FILE_MAGIC_NUMBER 19092014
@@ -59,7 +53,7 @@ LekanMainWindow::LekanMainWindow( QWidget *parent )
 #else
   int verPatch = QString( PAT_VER_LEKAN ).toInt();
 #endif
-  ReosVersion version( "Lekan", verMaj, verMin, verPatch );
+  ReosVersion version( "LeKanX", verMaj, verMin, verPatch );
 
   ReosVersion::setCurrentApplicationVersion( version );
   ReosGuiContext guiContext( this );
@@ -79,23 +73,15 @@ LekanMainWindow::LekanMainWindow( QWidget *parent )
   statusBar()->addPermanentWidget( new ReosMapCursorPosition( mMap, this ) );
   centralWidget()->layout()->addWidget( mMap->mapCanvas() );
 
-  mMap->temporalControllerDockWidget()->setObjectName( "temporalDock" );
+  mMap->temporalControllerDockWidget()->hide();
 
   mGisDock = new QDockWidget( tr( "GIS Layers" ) );
   mGisDock->setObjectName( QStringLiteral( "gisDock" ) );
   mGisDock->setWidget( new ReosGisLayersWidget( mGisEngine, mMap, this ) );
 
   mWatershedModule = new ReosWatershedModule( rootModule(), mGisEngine );
-  mHydraulicNetwork = new ReosHydraulicNetwork( rootModule(), mGisEngine, mWatershedModule );
 
-  mDockHydraulicNetwork = new ReosHydraulicNetworkDockWidget( mHydraulicNetwork, guiContext );
-  mDockHydraulicNetwork->setObjectName( QStringLiteral( "hydraulicDock" ) );
-  mDockHydraulicNetwork->hide();
-
-  mHydraulicNetworkWidget = mDockHydraulicNetwork->hydraulicNetworkWidget();
-  connect( mHydraulicNetworkWidget, &ReosHydraulicNetworkWidget::mapTimeStepChanged, this, &LekanMainWindow::onMapTimeStepChanged );
-
-  mDockWatershed = new  ReosWatershedDockWidget( guiContext, mWatershedModule, mHydraulicNetwork );
+  mDockWatershed = new ReosWatershedDockWidget( guiContext, mWatershedModule, nullptr );
   mDockWatershed->setObjectName( QStringLiteral( "watershedDock" ) );
 
   mWatershedWidget = mDockWatershed->watershedWidget();
@@ -104,16 +90,15 @@ LekanMainWindow::LekanMainWindow( QWidget *parent )
 
   addDockWidget( Qt::LeftDockWidgetArea, mGisDock );
   addDockWidget( Qt::RightDockWidgetArea, mDockWatershed );
-  addDockWidget( Qt::TopDockWidgetArea, mMap->temporalControllerDockWidget() );
 
   mMap->setDefaultMapTool();
 
   init();
+  setWindowTitle( QStringLiteral( "LeKanX" ) );
 
   ReosSettings settings;
   restoreGeometry( settings.value( QStringLiteral( "Windows/MainWindow/geometry" ) ).toByteArray() );
   restoreState( settings.value( QStringLiteral( "Windows/MainWindow/state" ) ).toByteArray() );
-  mDockHydraulicNetwork->hide();
   mDockWatershed->show();
 
   newProject();
@@ -177,7 +162,6 @@ bool LekanMainWindow::openProject()
   mMap->initialize();
 
   mWatershedModule->decode( lekanProject.getEncodedData( QStringLiteral( "watershed-module" ) ), encodeContext );
-  mHydraulicNetwork->decode( lekanProject.getEncodedData( QStringLiteral( "hydaulic-network" ) ), path, baseName );
 
   storeProjectPath( filePath );
 
@@ -187,12 +171,6 @@ bool LekanMainWindow::openProject()
 void LekanMainWindow::onMapTimeStepChanged()
 {
   ReosDuration ts = mWatershedWidget->mapTimeStep();
-
-  ReosDuration hnwTs = mHydraulicNetworkWidget->mapTimeStep();
-  if ( hnwTs != ReosDuration() &&
-       ( ts == ReosDuration() || hnwTs < ts ) )
-    ts = hnwTs;
-
   mMap->setTimeStep( ts );
 }
 
@@ -209,7 +187,6 @@ bool LekanMainWindow::saveProject()
   ReosEncodedElement encodedGisEngine = mGisEngine->encode( path, baseName );
   lekanProject.addEncodedData( QStringLiteral( "GIS-engine" ), encodedGisEngine );
   lekanProject.addEncodedData( QStringLiteral( "watershed-module" ), mWatershedModule->encode( context ) );
-  lekanProject.addEncodedData( QStringLiteral( "hydaulic-network" ), mHydraulicNetwork->encode( path, baseName ) );
 
   QFileInfo fileInfo( filePath );
   if ( fileInfo.suffix().isEmpty() )
@@ -260,8 +237,6 @@ bool LekanMainWindow::saveProject()
 
 void LekanMainWindow::clearProject()
 {
-  mDockHydraulicNetwork->closePropertieWidget();
-
   if ( mGisEngine )
     mGisEngine->clearProject();
 
@@ -270,10 +245,6 @@ void LekanMainWindow::clearProject()
 
   if ( mWatershedModule )
     mWatershedModule->reset();
-
-  if ( mHydraulicNetwork )
-    mHydraulicNetwork->reset();
-
 }
 
 void LekanMainWindow::checkExtraProjectToSave()
