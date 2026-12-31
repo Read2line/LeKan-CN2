@@ -68,7 +68,7 @@ class ReosMeshDataProvider_p: public QgsMeshDataProvider
     QgsMeshDatasetMetadata datasetMetadata( QgsMeshDatasetIndex index ) const override;
     QgsMeshDatasetValue datasetValue( QgsMeshDatasetIndex index, int valueIndex ) const override;
     QgsMeshDataBlock datasetValues( QgsMeshDatasetIndex index, int valueIndex, int count ) const override;
-    QgsMesh3dDataBlock dataset3dValues( QgsMeshDatasetIndex index, int faceIndex, int count ) const override;
+    QgsMesh3DDataBlock dataset3dValues( QgsMeshDatasetIndex index, int faceIndex, int count ) const override;
 
     bool isFaceActive( QgsMeshDatasetIndex, int ) const override; //not implemented
     QgsMeshDataBlock areFacesActive( QgsMeshDatasetIndex index, int faceIndex, int count ) const override;
@@ -122,7 +122,7 @@ class ReosMeshProviderMetaData: public QgsProviderMetadata
   public:
     ReosMeshProviderMetaData();
 
-    ReosMeshDataProvider_p *createProvider( const QString &, const QgsDataProvider::ProviderOptions &, QgsDataProvider::ReadFlags ) override;
+    ReosMeshDataProvider_p *createProvider( const QString &, const QgsDataProvider::ProviderOptions &, Qgis::DataProviderReadFlags ) override;
 
     ProviderCapabilities providerCapabilities() const override {return FileBasedUris;}
     QgsProviderMetadata::ProviderMetadataCapabilities capabilities() const override {return QgsProviderMetadata::LayerTypesForUri;}

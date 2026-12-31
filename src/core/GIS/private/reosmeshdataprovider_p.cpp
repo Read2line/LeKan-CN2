@@ -176,9 +176,9 @@ QgsMeshDataBlock ReosMeshDataProvider_p::datasetValues( QgsMeshDatasetIndex inde
   return ret;
 }
 
-QgsMesh3dDataBlock ReosMeshDataProvider_p::dataset3dValues( QgsMeshDatasetIndex, int, int ) const
+QgsMesh3DDataBlock ReosMeshDataProvider_p::dataset3dValues( QgsMeshDatasetIndex, int, int ) const
 {
-  return QgsMesh3dDataBlock();
+  return QgsMesh3DDataBlock();
 }
 
 bool ReosMeshDataProvider_p::isFaceActive( QgsMeshDatasetIndex, int ) const {return true;}
@@ -386,7 +386,7 @@ QgsMesh ReosMeshDataProvider_p::convertFrameFromReos( const ReosMeshFrameData &r
 
 ReosMeshProviderMetaData::ReosMeshProviderMetaData() : QgsProviderMetadata( QStringLiteral( "ReosMesh" ), QStringLiteral( "reos mesh" ) ) {}
 
-ReosMeshDataProvider_p *ReosMeshProviderMetaData::createProvider( const QString &, const QgsDataProvider::ProviderOptions &, QgsDataProvider::ReadFlags )
+ReosMeshDataProvider_p *ReosMeshProviderMetaData::createProvider( const QString &, const QgsDataProvider::ProviderOptions &, Qgis::DataProviderReadFlags )
 {
   return new ReosMeshDataProvider_p();
 }
