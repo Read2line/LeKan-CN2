@@ -16,6 +16,11 @@
 #ifndef REOSPLOTPOLYGONS_P_H
 #define REOSPLOTPOLYGONS_P_H
 
+#include <QList>
+#include <QPolygonF>
+#include <QPen>
+#include <QBrush>
+
 #include "qwt_plot_item.h"
 
 class ReosPlotPolygons_p :public QwtPlotItem

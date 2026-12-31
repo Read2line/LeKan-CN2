@@ -20,6 +20,8 @@
 
 #include <QMenu>
 #include <QPixmap>
+#include <QPen>
+#include <qwt_scale_map.h>
 
 
 ReosEditableProfile::ReosEditableProfile():

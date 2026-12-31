@@ -66,7 +66,7 @@ static QList<QgsMapToolIdentify::IdentifyResult> searchFeatureOnMap( QgsMapMouse
 
         QgsFeatureIterator fit = vectorLayer->getFeatures( QgsFeatureRequest()
                                  .setFilterRect( rect )
-                                 .setFlags( QgsFeatureRequest::ExactIntersect ) );
+                                 .setFlags( Qgis::FeatureRequestFlag::ExactIntersect ) );
         QgsFeature f;
         while ( fit.nextFeature( f ) )
         {
@@ -105,7 +105,7 @@ bool ReosMapTool_p::hasFeatureOnMap( const QPointF &mapPoint ) const
 
       QgsFeatureIterator fit = vectorLayer->getFeatures( QgsFeatureRequest()
                                .setFilterRect( rect )
-                               .setFlags( QgsFeatureRequest::ExactIntersect ) );
+                               .setFlags( Qgis::FeatureRequestFlag::ExactIntersect ) );
       QgsFeature feat;
       if ( fit.nextFeature( feat ) )
         return true;

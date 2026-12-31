@@ -16,6 +16,8 @@
 #include "reosplot_p.h"
 
 #include <QWheelEvent>
+#include <QPen>
+#include <QPainter>
 
 #include "qwt_plot_grid.h"
 #include "qwt_plot_legenditem.h"
@@ -49,7 +51,7 @@ ReosPlot_p::ReosPlot_p( QWidget *parent ): QwtPlot( parent )
   QBrush brushLegend( QColor( 255, 255, 255, 100 ), Qt::SolidPattern );
   mLegend->setBackgroundBrush( brushLegend );
   mLegend->setBackgroundMode( QwtPlotLegendItem::ItemBackground );
-  mLegend->setAlignment( Qt::AlignTop | Qt::AlignLeft );
+  mLegend->setAlignmentInCanvas( Qt::AlignTop | Qt::AlignLeft );
   mLegend->attach( this );
   mLegend->setMaxColumns( 1 );
 
@@ -75,7 +77,7 @@ void ReosPlot_p::setLegendVisible( bool b )
 
 void ReosPlot_p::setLegendAlignement( Qt::Alignment align )
 {
-  mLegend->setAlignment( align );
+  mLegend->setAlignmentInCanvas( align );
 }
 
 void ReosPlot_p::setLegendColumnCount( int columnCount )

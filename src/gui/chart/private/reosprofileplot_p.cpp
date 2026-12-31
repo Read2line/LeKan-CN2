@@ -13,6 +13,8 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+#include <QPainter>
+
 #include "reosprofileplot_p.h"
 #include "reosparameter.h"
 

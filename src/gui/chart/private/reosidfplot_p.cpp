@@ -14,13 +14,15 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <QPainter>
 #include <QPainterPath>
+#include <QPen>
 
 #include "qwt_date.h"
+#include "qwt_graphic.h"
 #include "qwt_scale_map.h"
 #include "qwt_plot.h"
 #include "qwt_painter.h"
-#include "qwt_scale_map.h"
 
 #include "reosidfplot_p.h"
 #include "reosidfcurves.h"

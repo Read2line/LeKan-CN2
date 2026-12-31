@@ -20,6 +20,9 @@
 #include <QSpinBox>
 #include <QLabel>
 #include <QMoveEvent>
+#include <QPen>
+#include <QPainter>
+#include <qwt_scale_map.h>
 
 #include "reosplotwidget.h"
 #include "reosplot_p.h"

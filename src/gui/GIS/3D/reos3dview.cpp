@@ -22,7 +22,7 @@
 #include <QMenu>
 #include <QTimer>
 
-#include <3d/qgs3dmapcanvas.h>
+#include <qgs3dmapcanvas.h>
 #include <qgsmeshterraingenerator.h>
 #include <qgsmeshlayer.h>
 #include <qgs3dmapsettings.h>

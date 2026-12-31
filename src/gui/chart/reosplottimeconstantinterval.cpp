@@ -17,6 +17,9 @@
 #include "reostimeserie.h"
 #include "reosplot_p.h"
 
+#include <QPainter>
+#include <QPen>
+
 #include <qwt_plot_histogram.h>
 #include <qwt_plot_curve.h>
 

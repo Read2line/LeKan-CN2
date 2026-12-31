@@ -13,6 +13,8 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+#include <QPainter>
+
 #include "reosplotpolygons_p.h"
 #include "qwt_scale_map.h"
 #include "qwt_painter.h"
