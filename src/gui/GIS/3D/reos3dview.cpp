@@ -53,8 +53,10 @@ Reos3dView::Reos3dView( ReosMesh *meshTerrain, const ReosGuiContext &context )
   setWindowFlag( Qt::Dialog );
   setWindowTitle( tr( "3D View" ) );
 
-  mCanvas = new Qgs3DMapCanvas( this );
-  mCanvas->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Expanding );
+  mCanvas = new Qgs3DMapCanvas();
+  QWidget *canvasContainer = QWidget::createWindowContainer( mCanvas, this );
+  canvasContainer->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Expanding );
+  canvasContainer->setMinimumSize( QSize( 200, 200 ) );
 
   QgsMeshLayer *meshLayer = nullptr;
   if ( meshTerrain )
@@ -77,11 +79,10 @@ Reos3dView::Reos3dView( ReosMesh *meshTerrain, const ReosGuiContext &context )
     context.map()->currentTime().addMSecs( context.map()->timeStep().valueMilliSecond() )
   } );
 
-  mCanvas->setMap( settings );
+  mCanvas->setMapSettings( settings );
   mCanvas->setViewFromTop( extent.center(), dist, 0 );
-  mCanvas->setOnScreenNavigationVisibility( false );
 
-  ui->m3dViewLayout->addWidget( mCanvas );
+  ui->m3dViewLayout->addWidget( canvasContainer );
 
   QToolBar *toolBar = new QToolBar( this );
   ui->mToolBarLayout->addWidget( toolBar );
@@ -135,7 +136,7 @@ Reos3dView::Reos3dView( ReosMesh *meshTerrain, const ReosGuiContext &context )
   terrainSettingsMenu->addAction( widgetWireframeAction );
   connect( mTerrainSettingsWidget, &Reos3DTerrainSettingsWidget::terrainSettingsChanged, this, &Reos3dView::onTerrainSettingsChanged );
 
-  mCanvas->setMinimumSize( QSize( 200, 200 ) );
+
 
   const QgsTemporalController *temporalController = qobject_cast<const QgsTemporalController *> ( context.map()->temporalController() );
   if ( temporalController )
@@ -183,7 +184,6 @@ Reos3DTerrainSettings Reos3dView::terrainSettings() const
 
 Reos3dView::~Reos3dView()
 {
-  delete ui;
   // in QGIS, update of terrain is done be recreating a new terrain when mesh change
   // this creation is defered by a QTimer::singleShot, to happen once back in the main loop
   // The problem is that some closing widget lead to change the terrain settings, so the creation
@@ -192,21 +192,27 @@ Reos3dView::~Reos3dView()
   //  so the destruction will happen after terrain creation
   // before launching the defered deletation, we remove reference to the mesh layer
 
-  mCanvas->map()->setLayers( QList<QgsMapLayer *>() );
-  mCanvas->map()->setTerrainGenerator( new QgsFlatTerrainGenerator );
-  mCanvas->setParent( nullptr );
-  QTimer::singleShot( 0, mCanvas, &QObject::deleteLater );
-
+  if ( mCanvas && mCanvas->mapSettings() )
+  {
+    mCanvas->mapSettings()->setLayers( QList<QgsMapLayer *>() );
+    mCanvas->mapSettings()->setTerrainGenerator( new QgsFlatTerrainGenerator );
+  }
+  if ( mCanvas )
+  {
+    mCanvas->setParent( nullptr );
+    QTimer::singleShot( 0, mCanvas, &QObject::deleteLater );
+  }
+  delete ui;
 }
 
 void Reos3dView::addMesh( ReosMesh *mesh )
 {
   mMeshes.append( mesh );
-  QList<QgsMapLayer *> layers = mCanvas->map()->layers();
+  QList<QgsMapLayer *> layers = mCanvas->mapSettings()->layers();
 
   layers.append( qobject_cast<QgsMapLayer *>( mesh->data() ) );
 
-  mCanvas->map()->setLayers( layers );
+  mCanvas->mapSettings()->setLayers( layers );
 }
 
 void Reos3dView::onExaggerationChange( double value )
@@ -231,7 +237,7 @@ void Reos3dView::onLightChange()
   std::unique_ptr<QgsDirectionalLightSettings> lightSettings = std::make_unique<QgsDirectionalLightSettings>();
   lightSettings->setDirection( mLightWidget->direction() );
   lightSettings->setIntensity( mLightWidget->lightIntensity() );
-  mCanvas->map()->setLightSources( {lightSettings.release()} );
+  mCanvas->mapSettings()->setLightSources( {lightSettings.release()} );
 
   emit mapSettingsChanged();
 }
@@ -281,7 +287,7 @@ void Reos3dView::onTerrainSettingsChanged()
   std::unique_ptr<QgsMeshTerrainGenerator> newTerrain = std::make_unique<QgsMeshTerrainGenerator>();
   newTerrain->setSymbol( terrainSymbol.release() );
   newTerrain->setLayer( meshLayer );
-  mCanvas->map()->setTerrainGenerator( newTerrain.release() );
+  mCanvas->mapSettings()->setTerrainGenerator( newTerrain.release() );
 
   emit terrainSettingsChanged();
 }

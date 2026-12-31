@@ -25,6 +25,7 @@
 #include "qwt_plot_panner.h"
 #include "qwt_scale_engine.h"
 #include "qwt_date.h"
+#include "qwt_graphic.h"
 
 #include "reosplotwidget.h"
 #include "reostimeserie.h"
