@@ -290,15 +290,15 @@ QVariant ReosEditableProfileModel::data( const QModelIndex &index, int role ) co
       const double h0 = mPoints.last().y();
       const QPointF &pt = mPoints.at( row );
       if ( index.column() == 0 )
-        return QString::number( pt.x(), 'f', 0 );
+        return QString::number( pt.x() / 1000.0, 'f', 3 );
       if ( index.column() == 1 )
         return QString::number( pt.y(), 'f', 2 );
       if ( index.column() == 2 )
       {
         if ( row == 0 )
           return QStringLiteral( "-" );
-        const double li = fabs( pt.x() - mPoints.at( row - 1 ).x() );
-        return QString::number( li, 'f', 0 );
+        const double liKm = fabs( pt.x() - mPoints.at( row - 1 ).x() ) / 1000.0;
+        return QString::number( liKm, 'f', 3 );
       }
       if ( index.column() == 3 )
       {
@@ -309,10 +309,10 @@ QVariant ReosEditableProfileModel::data( const QModelIndex &index, int role ) co
       {
         if ( row == 0 )
           return QStringLiteral( "-" );
-        const double li = fabs( pt.x() - mPoints.at( row - 1 ).x() );
+        const double liKm = fabs( pt.x() - mPoints.at( row - 1 ).x() ) / 1000.0;
         const double hPrev = mPoints.at( row - 1 ).y() - h0;
         const double hCurr = pt.y() - h0;
-        return QString::number( ( hPrev + hCurr ) * li, 'f', 0 );
+        return QString::number( ( hPrev + hCurr ) * liKm, 'f', 2 );
       }
     }
   }
@@ -349,7 +349,7 @@ bool ReosEditableProfileModel::setData( const QModelIndex &index, const QVariant
       {
         int r = index.row();
         beginInsertRows( QModelIndex(), r, r );
-        mPoints.append( {x, y} );
+        mPoints.append( {x * 1000.0, y} );
         mTemporaryNewX.clear();
         mTemporaryNewY.clear();
         endInsertRows();
@@ -366,7 +366,7 @@ bool ReosEditableProfileModel::setData( const QModelIndex &index, const QVariant
         double x = ReosParameter::stringToDouble( value.toString(), &ok );
         if ( ok )
         {
-          mPoints[index.row()].setX( x );
+          mPoints[index.row()].setX( x * 1000.0 );
           emit dataChanged( this->index( 0, 0 ), this->index( mPoints.count() - 1, 4 ) );
           emit pointChanged( index.column() );
           return true;

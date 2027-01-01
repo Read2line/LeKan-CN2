@@ -567,11 +567,12 @@ void ReosLongitudinalProfileWidget::onExportExcel()
 
   ReosSettings settings;
   const QString lastDir = settings.value( QStringLiteral( "Path/ExportExcel" ) ).toString();
-  QString wsName = mCurrentWatershed ? mCurrentWatershed->watershedName()->value() : QStringLiteral( "流域" );
+  QString wsName = mCurrentWatershed ? mCurrentWatershed->watershedName()->value() : tr( "Watershed" );
   wsName.replace( '/', '_' ).replace( '\\', '_' ).replace( ':', '_' );
+  const QString fileSuffix = tr( "LongitudinalSlopeTable" );
   const QString defaultPath = lastDir.isEmpty()
-                              ? QStringLiteral( "%1_河道纵断面比降计算表.xlsx" ).arg( wsName )
-                              : QStringLiteral( "%1/%2_河道纵断面比降计算表.xlsx" ).arg( lastDir, wsName );
+                              ? QStringLiteral( "%1_%2.xlsx" ).arg( wsName, fileSuffix )
+                              : QStringLiteral( "%1/%2_%3.xlsx" ).arg( lastDir, wsName, fileSuffix );
 
   QString fileName = QFileDialog::getSaveFileName( this, tr( "Export Longitudinal Profile to Excel" ), defaultPath, tr( "Excel Workbook (*.xlsx)" ) );
   if ( fileName.isEmpty() )
@@ -586,17 +587,17 @@ void ReosLongitudinalProfileWidget::onExportExcel()
   const int lastDataRow = firstDataRow + n - 1;
   const double h0 = profile.last().y();
 
-  double totalL = 0.0;
+  double totalLKm = 0.0;
   double sumAreaTerm = 0.0;
   for ( int i = 1; i < n; ++i )
   {
-    const double li = std::fabs( profile.at( i ).x() - profile.at( i - 1 ).x() );
+    const double liKm = std::fabs( profile.at( i ).x() - profile.at( i - 1 ).x() ) / 1000.0;
     const double hPrev = profile.at( i - 1 ).y() - h0;
     const double hCurr = profile.at( i ).y() - h0;
-    totalL += li;
-    sumAreaTerm += ( hPrev + hCurr ) * li;
+    totalLKm += liKm;
+    sumAreaTerm += ( hPrev + hCurr ) * liKm;
   }
-  const double slopePermille = ( totalL > 0.0 ) ? ( sumAreaTerm / ( totalL * totalL ) * 1000.0 ) : 0.0;
+  const double slopePermille = ( totalLKm > 0.0 ) ? ( sumAreaTerm / ( totalLKm * totalLKm ) ) : 0.0;
   const double areaKm2 = ( mCurrentWatershed && mCurrentWatershed->area()->isValid() )
                          ? mCurrentWatershed->area()->value().valueKm2()
                          : 0.0;
@@ -607,49 +608,49 @@ void ReosLongitudinalProfileWidget::onExportExcel()
   sheetXml += QStringLiteral( "<cols>"
                               "<col min=\"1\" max=\"1\" width=\"18\" customWidth=\"1\"/>"
                               "<col min=\"2\" max=\"2\" width=\"16\" customWidth=\"1\"/>"
-                              "<col min=\"3\" max=\"3\" width=\"16\" customWidth=\"1\"/>"
+                              "<col min=\"3\" max=\"3\" width=\"18\" customWidth=\"1\"/>"
                               "<col min=\"4\" max=\"4\" width=\"16\" customWidth=\"1\"/>"
                               "<col min=\"5\" max=\"5\" width=\"20\" customWidth=\"1\"/>"
                               "</cols>" );
   sheetXml += QStringLiteral( "<sheetData>" );
 
-  // 第 1 行：流域特征汇总表头
+  // Row 1: Watershed summary headers
   sheetXml += QStringLiteral( "<row r=\"1\" ht=\"22\" customHeight=\"1\">" );
-  sheetXml += inlineStrCell( QStringLiteral( "A1" ), 1, QStringLiteral( "集雨面积（km²）" ) );
-  sheetXml += inlineStrCell( QStringLiteral( "B1" ), 1, QStringLiteral( "河长（km）" ) );
-  sheetXml += inlineStrCell( QStringLiteral( "C1" ), 1, QStringLiteral( "比降（‰）" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "A1" ), 1, tr( "ExcelHeaderArea" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "B1" ), 1, tr( "ExcelHeaderLength" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "C1" ), 1, tr( "ExcelHeaderSlope" ) );
   sheetXml += QStringLiteral( "</row>" );
 
-  // 第 2 行：流域特征汇总数据（河长与比降均带动态 Excel 公式）
+  // Row 2: Watershed summary values (length in km and weighted average slope in permille with Excel formulas)
   sheetXml += QStringLiteral( "<row r=\"2\" ht=\"20\" customHeight=\"1\">" );
   sheetXml += numCell( QStringLiteral( "A2" ), 4, QString::number( areaKm2, 'f', 2 ) );
   sheetXml += formulaCell( QStringLiteral( "B2" ), 5,
-                           QStringLiteral( "A%1/1000" ).arg( lastDataRow ),
-                           QString::number( totalL / 1000.0, 'f', 3 ) );
+                           QStringLiteral( "A%1" ).arg( lastDataRow ),
+                           QString::number( totalLKm, 'f', 3 ) );
   sheetXml += formulaCell( QStringLiteral( "C2" ), 4,
-                           QStringLiteral( "SUM(E%1:E%2)/(A%2^2)*1000" ).arg( firstDataRow + 1 ).arg( lastDataRow ),
+                           QStringLiteral( "SUM(E%1:E%2)/(A%2^2)" ).arg( firstDataRow + 1 ).arg( lastDataRow ),
                            QString::number( slopePermille, 'f', 2 ) );
   sheetXml += QStringLiteral( "</row>" );
 
-  // 第 5 行：纵断面比降计算表明细表头
+  // Row 5: Longitudinal profile calculation table headers
   sheetXml += QStringLiteral( "<row r=\"5\" ht=\"22\" customHeight=\"1\">" );
-  sheetXml += inlineStrCell( QStringLiteral( "A5" ), 1, QStringLiteral( "里程(m)" ) );
-  sheetXml += inlineStrCell( QStringLiteral( "B5" ), 1, QStringLiteral( "高程H（m）" ) );
-  sheetXml += inlineStrCell( QStringLiteral( "C5" ), 1, QStringLiteral( "分段长Li（m）" ) );
-  sheetXml += inlineStrCell( QStringLiteral( "D5" ), 1, QStringLiteral( "高差hi（m）" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "A5" ), 1, tr( "ExcelColDistance" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "B5" ), 1, tr( "ExcelColAltitude" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "C5" ), 1, tr( "ExcelColSegLen" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "D5" ), 1, tr( "ExcelColRelHeight" ) );
   sheetXml += inlineStrCell( QStringLiteral( "E5" ), 1, QStringLiteral( "(hi-1+hi)*Li" ) );
   sheetXml += QStringLiteral( "</row>" );
 
-  // 第 6 行起：纵断面数据行（分段长、高差、梯形项均带动态 Excel 公式）
+  // Row 6+: Longitudinal profile data rows (distance and segment length in km, elevation and relative height in m)
   for ( int i = 0; i < n; ++i )
   {
     const int r = firstDataRow + i;
-    const double xi = profile.at( i ).x();
+    const double xiKm = profile.at( i ).x() / 1000.0;
     const double Hi = profile.at( i ).y();
     const double hi = Hi - h0;
 
     sheetXml += QStringLiteral( "<row r=\"%1\" ht=\"19\" customHeight=\"1\">" ).arg( r );
-    sheetXml += numCell( QStringLiteral( "A%1" ).arg( r ), 3, QString::number( xi, 'f', 0 ) );
+    sheetXml += numCell( QStringLiteral( "A%1" ).arg( r ), 5, QString::number( xiKm, 'f', 3 ) );
     sheetXml += numCell( QStringLiteral( "B%1" ).arg( r ), 4, QString::number( Hi, 'f', 2 ) );
 
     if ( i == 0 )
@@ -658,10 +659,10 @@ void ReosLongitudinalProfileWidget::onExportExcel()
     }
     else
     {
-      const double li = std::fabs( xi - profile.at( i - 1 ).x() );
-      sheetXml += formulaCell( QStringLiteral( "C%1" ).arg( r ), 3,
+      const double liKm = std::fabs( profile.at( i ).x() - profile.at( i - 1 ).x() ) / 1000.0;
+      sheetXml += formulaCell( QStringLiteral( "C%1" ).arg( r ), 5,
                                QStringLiteral( "A%1-A%2" ).arg( r ).arg( r - 1 ),
-                               QString::number( li, 'f', 0 ) );
+                               QString::number( liKm, 'f', 3 ) );
     }
 
     sheetXml += formulaCell( QStringLiteral( "D%1" ).arg( r ), 4,
@@ -674,11 +675,11 @@ void ReosLongitudinalProfileWidget::onExportExcel()
     }
     else
     {
-      const double li = std::fabs( xi - profile.at( i - 1 ).x() );
+      const double liKm = std::fabs( profile.at( i ).x() - profile.at( i - 1 ).x() ) / 1000.0;
       const double hPrev = profile.at( i - 1 ).y() - h0;
-      sheetXml += formulaCell( QStringLiteral( "E%1" ).arg( r ), 3,
+      sheetXml += formulaCell( QStringLiteral( "E%1" ).arg( r ), 4,
                                QStringLiteral( "(D%1+D%2)*C%2" ).arg( r - 1 ).arg( r ),
-                               QString::number( ( hPrev + hi ) * li, 'f', 0 ) );
+                               QString::number( ( hPrev + hi ) * liKm, 'f', 2 ) );
     }
 
     sheetXml += QStringLiteral( "</row>" );
@@ -707,8 +708,8 @@ void ReosLongitudinalProfileWidget::onExportExcel()
       "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
       "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" "
       "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
-      "<sheets><sheet name=\"河道纵断面比降\" sheetId=\"1\" r:id=\"rId1\"/></sheets>"
-      "</workbook>" ).toUtf8();
+      "<sheets><sheet name=\"%1\" sheetId=\"1\" r:id=\"rId1\"/></sheets>"
+      "</workbook>" ).arg( xmlEsc( tr( "ExcelSheetName" ) ) ).toUtf8();
 
   const QByteArray workbookRelsXml =
     "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
@@ -728,7 +729,7 @@ void ReosLongitudinalProfileWidget::onExportExcel()
       "</numFmts>"
       "<fonts count=\"2\">"
       "<font><sz val=\"10\"/><name val=\"Times New Roman\"/></font>"
-      "<font><b/><sz val=\"10\"/><name val=\"宋体\"/></font>"
+      "<font><b/><sz val=\"10\"/><name val=\"%1\"/></font>"
       "</fonts>"
       "<fills count=\"2\">"
       "<fill><patternFill patternType=\"none\"/></fill>"
@@ -753,7 +754,7 @@ void ReosLongitudinalProfileWidget::onExportExcel()
       "<xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf>"
       "<xf numFmtId=\"166\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf>"
       "</cellXfs>"
-      "</styleSheet>" ).toUtf8();
+      "</styleSheet>" ).arg( xmlEsc( tr( "ExcelHeaderFont" ) ) ).toUtf8();
 
   QList<QPair<QByteArray, QByteArray>> entries;
   entries.append( {"[Content_Types].xml", contentTypesXml} );

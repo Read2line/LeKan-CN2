@@ -513,7 +513,7 @@ Adjust new watershed?</source>
     </message>
     <message>
         <source>Watershed Profile Slope</source>
-        <translation>河道纵断面比降</translation>
+        <translation>河道纵断面比降（加权平均比降）</translation>
     </message>
     <message>
         <source>Export Excel</source>
@@ -530,6 +530,50 @@ Adjust new watershed?</source>
     <message>
         <source>Failed to export Excel file.</source>
         <translation>导出 Excel 文件失败，请检查文件是否被占用。</translation>
+    </message>
+    <message>
+        <source>Watershed</source>
+        <translation>流域</translation>
+    </message>
+    <message>
+        <source>LongitudinalSlopeTable</source>
+        <translation>河道纵断面比降计算表</translation>
+    </message>
+    <message>
+        <source>ExcelHeaderArea</source>
+        <translation>集雨面积（km²）</translation>
+    </message>
+    <message>
+        <source>ExcelHeaderLength</source>
+        <translation>河长（km）</translation>
+    </message>
+    <message>
+        <source>ExcelHeaderSlope</source>
+        <translation>比降（‰）</translation>
+    </message>
+    <message>
+        <source>ExcelColDistance</source>
+        <translation>里程（km）</translation>
+    </message>
+    <message>
+        <source>ExcelColAltitude</source>
+        <translation>高程H（m）</translation>
+    </message>
+    <message>
+        <source>ExcelColSegLen</source>
+        <translation>分段长Li（km）</translation>
+    </message>
+    <message>
+        <source>ExcelColRelHeight</source>
+        <translation>高差hi（m）</translation>
+    </message>
+    <message>
+        <source>ExcelSheetName</source>
+        <translation>河道纵断面比降</translation>
+    </message>
+    <message>
+        <source>ExcelHeaderFont</source>
+        <translation>宋体</translation>
     </message>
     <message>
         <source>Total Length</source>
@@ -643,7 +687,7 @@ Adjust new watershed?</source>
     <name>ReosEditableProfileModel</name>
     <message>
         <source>Distance</source>
-        <translation>里程 (m)</translation>
+        <translation>里程 (km)</translation>
     </message>
     <message>
         <source>Altitude</source>
@@ -651,7 +695,7 @@ Adjust new watershed?</source>
     </message>
     <message>
         <source>Segment Length</source>
-        <translation>分段长 lᵢ (m)</translation>
+        <translation>分段长 lᵢ (km)</translation>
     </message>
     <message>
         <source>Relative Height</source>
