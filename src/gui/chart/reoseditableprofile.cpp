@@ -45,8 +45,6 @@ ReosEditableProfile::ReosEditableProfile():
   connect( &mModel, &ReosEditableProfileModel::pointRemoved, this, &ReosEditableProfile::itemChanged );
 
   mActionEditProfile->setCheckable( true );
-  mActionCreateNewProfile->setCheckable( true );
-  mActionGroup->addAction( mActionCreateNewProfile );
   mActionGroup->addAction( mActionEditProfile );
   mActionGroup->setExclusive( true );
 
@@ -70,23 +68,7 @@ void ReosEditableProfile::attach( ReosPlot_p *plot )
   connect( mPickerEditPoint, &ReosPlotPickerEditPoint_p::moveFinished, this, &ReosEditableProfile::endMovePoint );
   mPickerEditPoint->setEnabled( false );
 
-  mPickerNewProfile = new ReosPlotPickerDrawLines_p( plot );
-  connect( mPickerNewProfile, &ReosPlotPicker_p::activated, this, &ReosEditableProfile::pickerActivated );
-  connect( mPickerNewProfile, &ReosPlotPicker_p::deactivated, this, &ReosEditableProfile::activateZoomer );
-  connect( mPickerNewProfile, &ReosPlotPicker_p::deactivated, mPlot, [this] {mPlot->enableAutoScale( true );} );
-  connect( mPickerNewProfile, &ReosPlotPicker_p::appended, this, &ReosEditableProfile::createProfileNewPoint );
-  //connect( mPickerNewProfile, &QwtPlotPicker::selected, this, &ReosEditableProfile::finishProfile ); //don't know why (not investigate a lot) but do not work
-  connect( mPickerNewProfile, SIGNAL( selected( const QVector< QPointF > ) ), this, SLOT( finishProfile( const QVector< QPointF > ) ) ); //so instead use the "old way"
-  mPickerNewProfile->setEnabled( false );
-
-  QPen penRubber;
-  penRubber = QPen( QColor( 0, 0, 0, 150 ) );
-  penRubber.setWidth( 3 );
-  penRubber.setStyle( Qt::DashLine );
-  mPickerNewProfile->setRubberBandPen( penRubber );
-
   mPickerEditPoint->setAction( mActionEditProfile );
-  mPickerNewProfile->setAction( mActionCreateNewProfile );
 
 }
 
@@ -154,7 +136,8 @@ void ReosEditableProfile::finishProfile( const QVector<QPointF> &pts )
   }
   emit itemChanged();
 
-  mPickerNewProfile->deactivate();
+  if ( mPickerNewProfile )
+    mPickerNewProfile->deactivate();
 
 }
 

@@ -119,7 +119,8 @@ ReosLongitudinalProfileWidget::ReosLongitudinalProfileWidget( const ReosGuiConte
   mCurrentStreamLine.activeMarker( true );
   mMapTools << mMapToolDrawStreamLine;
 
-  ui->mPlotWidget->setTitleAxeX( tr( "Distance (meter)" ) );
+  ui->mPlotWidget->setTitleAxeX( tr( "Distance (km)" ) );
+  ui->mPlotWidget->setAxeXDisplayScaleFactor( 0.001 );
   ui->mPlotWidget->setTitleAxeYLeft( tr( "Elevation" ) );
 
   connect( ui->mPlotWidget, &ReosPlotWidget::cursorMoved, this, &ReosLongitudinalProfileWidget::onProfileCursorMove );
@@ -239,15 +240,10 @@ void ReosLongitudinalProfileWidget::updateProfile()
   {
     txtLength = '-';
   }
-  else if ( horizontalLength >= 100000 )
-  {
-    txtLength = QString::number( horizontalLength / 1000, 'f', 2 );
-    txtLength.append( tr( " km" ) );
-  }
   else
   {
-    txtLength = QString::number( horizontalLength, 'f', 0 );
-    txtLength.append( tr( " m" ) );
+    txtLength = QString::number( horizontalLength / 1000.0, 'f', 3 );
+    txtLength.append( tr( " km" ) );
   }
 
   double drop;
@@ -318,6 +314,7 @@ void ReosLongitudinalProfileWidget::updateDEMProfile()
     pr.setEntryPolyline( streamLine, mMap->engine()->crs() );
     ReosProcessControler *controler = new ReosProcessControler( &pr, this );
     controler->exec();
+    controler->deleteLater();
 
     profile = pr.resultProfile();//dem->elevationOnPolyline( streamLine, mMap->engine()->crs() );
     if ( profile.count() > 1 )
@@ -625,10 +622,10 @@ void ReosLongitudinalProfileWidget::onExportExcel()
   sheetXml += QStringLiteral( "<row r=\"2\" ht=\"20\" customHeight=\"1\">" );
   sheetXml += numCell( QStringLiteral( "A2" ), 4, QString::number( areaKm2, 'f', 2 ) );
   sheetXml += formulaCell( QStringLiteral( "B2" ), 5,
-                           QStringLiteral( "A%1" ).arg( lastDataRow ),
+                           QStringLiteral( "SUM(C%1:C%2)" ).arg( firstDataRow + 1 ).arg( lastDataRow ),
                            QString::number( totalLKm, 'f', 3 ) );
   sheetXml += formulaCell( QStringLiteral( "C2" ), 4,
-                           QStringLiteral( "SUM(E%1:E%2)/(A%2^2)" ).arg( firstDataRow + 1 ).arg( lastDataRow ),
+                           QStringLiteral( "SUM(E%1:E%2)/(B2^2)" ).arg( firstDataRow + 1 ).arg( lastDataRow ),
                            QString::number( slopePermille, 'f', 2 ) );
   sheetXml += QStringLiteral( "</row>" );
 

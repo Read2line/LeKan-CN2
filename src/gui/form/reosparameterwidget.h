@@ -137,10 +137,16 @@ class REOSGUI_EXPORT ReosParameterDoubleWidget : public ReosParameterInLineWidge
     explicit ReosParameterDoubleWidget( ReosParameterDouble *value, QWidget *parent = nullptr );
 
     void setDouble( ReosParameterDouble *value );
+    void setUnitDisplay( double factor, const QString &unit, int precision = 3 );
     void updateValue() override;
     void applyValue() override;
     static QString type() {return QStringLiteral( "double" );}
     ReosParameterDouble *doubleParameter();
+
+  private:
+    QLabel *mLabelUnit = nullptr;
+    double mDisplayFactor = 1.0;
+    int mDisplayPrecision = -1;
 };
 
 class REOSGUI_EXPORT ReosParameterIntegerWidget : public ReosParameterInLineWidget

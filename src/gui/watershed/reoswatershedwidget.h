@@ -16,18 +16,12 @@ namespace Ui
 class ReosWatershedItemModel;
 class ReosDelineatingWatershedWidget;
 class ReosLongitudinalProfileWidget;
-class ReosConcentrationTimeWidget;
 class ReosWatershedModule;
 class ReosWatershed;
 class ReosMapToolSelectMapItem;
 class ReosMapToolEditMapPolygon;
 class ReosMapToolMoveMapItem;
-class ReosMeteorologicItemModel;
-class ReosMeteorologicModelWidget;
-class ReosRunoffHydrographWidget;
-class ReosWatershedGaugedHydrographWidget;
 class ReosHydraulicNetwork;
-class ReosHydrographNodeWatershed;
 class ReosGuiContext;
 class ReosTimeWindow;
 
@@ -65,7 +59,6 @@ class REOSGUI_EXPORT ReosWatershedWidget : public QWidget
     void onExportToVectorLayer();
     void onExportCurrentToVectorLayer();
     void onZoomToWatershed();
-    void onAddRemoveNetwork();
 
     void onClosed();
     void onOpened();
@@ -88,18 +81,6 @@ class REOSGUI_EXPORT ReosWatershedWidget : public QWidget
     QAction *mActionLongitudinalProfile = nullptr;
     ReosLongitudinalProfileWidget *mLongitudinalProfileWidget = nullptr;
 
-    QAction *mActionConcentrationTime = nullptr;
-    ReosConcentrationTimeWidget *mConcentrationTimeWidget = nullptr;
-
-    QAction *mActionMeteorologicModel = nullptr;
-    ReosMeteorologicModelWidget *mMeteorolocicModelWidget = nullptr;
-
-    QAction *mActionRunoffHydrograph = nullptr;
-    ReosRunoffHydrographWidget *mRunoffHydrographWidget = nullptr;
-
-    QAction *mActionGaugedHydrograph = nullptr;
-    ReosWatershedGaugedHydrographWidget *mGaugedHydrographWidget = nullptr;
-
     QAction *mActionExportToVectorLayer = nullptr;
     QAction *mActionExportThisToVectorLayer = nullptr;
 
@@ -121,8 +102,6 @@ class REOSGUI_EXPORT ReosWatershedWidget : public QWidget
 
     void constructMapWatershed( ReosWatershed *watershed );
 
-    ReosMapPolyline mCurrentStreamLine;
-
     ReosMapToolEditMapPolygon *mMapToolEditDelineating = nullptr;
     ReosMapToolMoveMapItem *mMapToolMoveOutletPoint = nullptr;
 
@@ -135,9 +114,6 @@ class REOSGUI_EXPORT ReosWatershedWidget : public QWidget
     void setWatershedModel( ReosWatershedItemModel *model );
 
     ReosMapPolygon *mapDelineating( ReosWatershed *ws );
-    void updateNetworkButton();
-    ReosHydrographNodeWatershed *currentNetworkNode() const;
-    ReosHydrographNodeWatershed *associatedNetworkNode( ReosWatershed *watershed ) const;
 
     void setVisibleMapItems( bool visible );
 };

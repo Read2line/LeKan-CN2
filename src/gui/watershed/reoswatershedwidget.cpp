@@ -12,15 +12,8 @@
 #include "reoswatershedtree.h"
 #include "reosdelineatingwatershedwidget.h"
 #include "reoslongitudinalprofilewidget.h"
-#include "reosconcentrationtimewidget.h"
 #include "reosmenupopulator.h"
-#include "reosmeteorologicmodel.h"
-#include "reosmeteorologicmodelwidget.h"
-#include "reosrunoffhydrographwidget.h"
 #include "reosexportwatershedtovectordialog.h"
-#include "reosgaugedhydrographwidget.h"
-#include "reoshydraulicnetwork.h"
-#include "reoshydrographsource.h"
 #include "reosdockwidget.h"
 #include "reosstyleregistery.h"
 
@@ -36,10 +29,8 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
   mActionRemoveWatershed( new QAction( QIcon( QStringLiteral( ":/images/removeWatershed.svg" ) ), tr( "Remove watershed" ), this ) ),
   mActionDelineateWatershed( new QAction( QIcon( QStringLiteral( ":/images/delineateWatershed.svg" ) ), tr( "Delineate watershed" ), this ) ),
   mDelineatingWidget( new ReosDelineatingWatershedWidget( module, guiContext ) ),
-  mActionLongitudinalProfile( new QAction( QIcon( QStringLiteral( ":/images/longProfile.svg" ) ), tr( "Longitudinal profile" ) ) ),
+  mActionLongitudinalProfile( new QAction( QIcon( QStringLiteral( ":/images/longProfile.svg" ) ), tr( "Longitudinal profile" ), this ) ),
   mLongitudinalProfileWidget( new ReosLongitudinalProfileWidget( guiContext ) ),
-  mActionConcentrationTime( new QAction( QIcon( QStringLiteral( ":/images/concentrationTimeWatershed.svg" ) ), tr( "Concentration time" ), this ) ),
-  mConcentrationTimeWidget( new ReosConcentrationTimeWidget( this ) ),
   mActionExportToVectorLayer( new QAction( QIcon( QStringLiteral( ":/images/exportWatershed.svg" ) ), tr( "Export watershed geometry to vector layer" ), this ) ),
   mActionExportThisToVectorLayer( new QAction( QIcon( QStringLiteral( ":/images/exportWatershed.svg" ) ), tr( "Export this watershed geometry to vector layer" ), this ) ),
   mActionZoomToWatershed( new QAction( QIcon( QStringLiteral( ":/images/zoomToWatershed.svg" ) ), tr( "Zoom to watershed" ), this ) ),
@@ -47,25 +38,24 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
   mMapToolMoveOutletPoint( new ReosMapToolMoveMapItem( guiContext.map() ) )
 {
   ui->setupUi( this );
-  ui->mAddRemoveHydraulicNetworkButton->setVisible( false );
 
   connect( parent, &ReosDockWidget::shown, this, &ReosWatershedWidget::onOpened );
   connect( parent, &ReosDockWidget::closed, this, &ReosWatershedWidget::onClosed );
 
   setWatershedModel( new ReosWatershedItemModel( module->watershedTree(), this ) );
 
-
   ui->mParameterAreaWidget->setDefaultName( tr( "Area" ) );
   ui->mParameterSlopeWidget->setDefaultName( tr( "Average Slope" ) );
   ui->mParameterNameWidget->setDefaultName( tr( "Watershed name" ) );
-  ui->mParameterAverageElevationWidget->setDefaultName( tr( "Average elevation" ) );
+  ui->mParameterLengthWidget->setDefaultName( tr( "River length" ) );
+  ui->mParameterLengthWidget->setUnitDisplay( 0.001, QStringLiteral( "km" ), 3 );
 
   const QList<ReosParameterWidget *> paramWidgets =
   {
     ui->mParameterNameWidget,
     ui->mParameterSlopeWidget,
     ui->mParameterAreaWidget,
-    ui->mParameterAverageElevationWidget
+    ui->mParameterLengthWidget
   };
   int maxLabelWidth = 88;
   for ( ReosParameterWidget *pw : paramWidgets )
@@ -87,7 +77,6 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
 
   mActionDelineateWatershed->setCheckable( true );
   mActionLongitudinalProfile->setCheckable( true );
-  mActionConcentrationTime->setCheckable( true );
   QToolBar *toolBar = new QToolBar( this );
   toolBar->setIconSize( ReosStyleRegistery::instance()->toolBarIconSize( this ) );
 
@@ -102,7 +91,6 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
   mDelineatingWidget->setEditingDelineatingMapTool( mMapToolEditDelineating );
   mDelineatingWidget->setMoveOutletPointMapTool( mMapToolMoveOutletPoint );
   mLongitudinalProfileWidget->setAction( mActionLongitudinalProfile );
-  mConcentrationTimeWidget->setAction( mActionConcentrationTime );
 
   mMapToolSelectWatershed->setAction( mActionSelectWatershed );
   mActionSelectWatershed->setCheckable( true );
@@ -122,7 +110,6 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
   mMapToolSelectWatershed->setContextMenuPopulator( menuPopulator.release() );
 
   connect( this, &ReosWatershedWidget::currentWatershedChanged, mLongitudinalProfileWidget, &ReosLongitudinalProfileWidget::setCurrentWatershed );
-  connect( this, &ReosWatershedWidget::currentWatershedChanged, mConcentrationTimeWidget, &ReosConcentrationTimeWidget::setCurrentWatershed );
 
   connect( module, &ReosWatershedModule::hasBeenReset, this, &ReosWatershedWidget::onModuleReset );
   connect( mActionRemoveWatershed, &QAction::triggered, this, &ReosWatershedWidget::onRemoveWatershed );
@@ -156,8 +143,6 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
   connect( mActionExportToVectorLayer, &QAction::triggered, this, &ReosWatershedWidget::onExportToVectorLayer );
   connect( mActionExportThisToVectorLayer, &QAction::triggered, this, &ReosWatershedWidget::onExportCurrentToVectorLayer );
   connect( mActionZoomToWatershed, &QAction::triggered, this, &ReosWatershedWidget::onZoomToWatershed );
-
-  connect( ui->mAddRemoveHydraulicNetworkButton, &QPushButton::clicked, this, &ReosWatershedWidget::onAddRemoveNetwork );
 
 }
 
@@ -215,7 +200,6 @@ void ReosWatershedWidget::onWatershedAdded( const QModelIndex &index )
 //  formatMapWatershed( mMapWatersheds[ws] );
   ui->treeView->selectionModel()->select( index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows );
   ui->treeView->setCurrentIndex( index );
-  updateNetworkButton();
 }
 
 void ReosWatershedWidget::onWatershedSelectedOnMap( ReosMapItem *item, const QPointF &pos )
@@ -271,14 +255,6 @@ void ReosWatershedWidget::onRemoveWatershed()
     downstreamResidualWatershed = downstreamWatershed->residualWatershed(); //store it to update the map delineating later
 
   mMapToolEditDelineating->setMapPolygon( nullptr );
-
-  if ( mHydraulicNetwork )
-  {
-    if ( wsResid )
-      mHydraulicNetwork->removeElement( associatedNetworkNode( wsResid ) );
-
-    mHydraulicNetwork->removeElement( currentNetworkNode() );
-  }
   mModelWatershed->removeWatershed( currentIndex );
   MapWatersheds::iterator it = mMapWatersheds.find( ws );
   if ( it != mMapWatersheds.end() )
@@ -348,18 +324,17 @@ void ReosWatershedWidget::onCurrentWatershedChanges( const QItemSelection &selec
     ui->mParameterNameWidget->setString( currentWatershed->watershedName() );
     ui->mParameterAreaWidget->setArea( currentWatershed->area() );
     ui->mParameterSlopeWidget->setSlope( currentWatershed->slope() );
-    ui->mParameterAverageElevationWidget->setDouble( currentWatershed->averageElevation() );
+    ui->mParameterLengthWidget->setDouble( currentWatershed->longestPath() );
   }
   else
   {
     ui->mParameterNameWidget->setString( nullptr );
     ui->mParameterAreaWidget->setArea( nullptr );
     ui->mParameterSlopeWidget->setSlope( nullptr );
-    ui->mParameterAverageElevationWidget->setDouble( nullptr );
+    ui->mParameterLengthWidget->setDouble( nullptr );
   }
 
   emit currentWatershedChanged( currentWatershed );
-  updateNetworkButton();
 }
 
 void ReosWatershedWidget::onTreeViewContextMenu( const QPoint &pos )
@@ -417,6 +392,9 @@ void ReosWatershedWidget::onExportToVectorLayer()
 
 void ReosWatershedWidget::onExportCurrentToVectorLayer()
 {
+  if ( !currentWatershed() )
+    return;
+
   QList<ReosWatershed *> watersheds;
   watersheds << currentWatershed();
 
@@ -431,73 +409,6 @@ void ReosWatershedWidget::onZoomToWatershed()
   ReosWatershed *ws = currentWatershed();
   if ( ws )
     mMap->setExtent( ws->extent() );
-}
-
-void ReosWatershedWidget::onAddRemoveNetwork()
-{
-  if ( !currentWatershed() )
-    return;
-
-  ReosWatershed *ws = currentWatershed();
-
-  ReosHydrographNodeWatershed *hsw = currentNetworkNode();
-  if ( hsw )
-  {
-    if ( QMessageBox::warning( this,
-                               tr( "Remove Watershed Hydraulic Node" ),
-                               tr( "This will permanently remove the hydraulic node %1. Do you want to proceed? " ).arg( hsw->elementName()->value() ),
-                               QMessageBox::Yes, QMessageBox::No, QMessageBox::No ) == QMessageBox::No )
-      return;
-    mHydraulicNetwork->removeElement( hsw );
-  }
-  else
-  {
-    const QList<ReosHydraulicNetworkElement *> watershedNodeElements =
-      mHydraulicNetwork->hydraulicNetworkElements( ReosHydrographNodeWatershed::staticType() );
-    const ReosWatershed *otherWatershed = nullptr;
-    bool otherIsResidual = false;
-    if ( ws->watershedType() == ReosWatershed::Residual )
-    {
-      otherIsResidual = false;
-      otherWatershed = ws->downstreamWatershed();
-    }
-    else
-    {
-      otherIsResidual = true;
-      otherWatershed = ws->residualWatershed();
-    }
-
-    for ( ReosHydraulicNetworkElement *hne : std::as_const( watershedNodeElements ) )
-    {
-      ReosHydrographNodeWatershed *wsn = qobject_cast<ReosHydrographNodeWatershed *>( hne );
-      if ( wsn && wsn->watershed() == otherWatershed )
-      {
-        const QString text1 = tr( "downstream watershed" );
-        const QString text2 = tr( "residual watershed" );
-        QString part1, part2;
-        if ( otherIsResidual )
-        {
-          part1 = text1;
-          part2 = text2;
-        }
-        else
-        {
-          part2 = text1;
-          part1 = text2;
-        }
-        QMessageBox::warning( this,
-                              tr( "Add Watershed Hydraulic Node" ),
-                              tr( "This %1 associated with this %2 has already a hydraulic watershed node linked with.\n\n"
-                                  "It is not possible to have hydraulic watershed node for both downstream watershed and associated residual watershed" ).arg( part1, part2 ),
-                              QMessageBox::Ok );
-        return;
-      }
-    }
-
-    mHydraulicNetwork->addElement( new ReosHydrographNodeWatershed( ws, mWatershdModule->meteoModelsCollection(), mHydraulicNetwork ) );
-  }
-
-  updateNetworkButton();
 }
 
 void ReosWatershedWidget::onClosed()
@@ -577,66 +488,12 @@ void ReosWatershedWidget::clearSelection()
   }
 }
 
-ReosHydrographNodeWatershed *ReosWatershedWidget::currentNetworkNode() const
-{
-  return associatedNetworkNode( currentWatershed() );
-}
-
-ReosHydrographNodeWatershed *ReosWatershedWidget::associatedNetworkNode( ReosWatershed *watershed ) const
-{
-  if ( !mHydraulicNetwork )
-    return nullptr;
-
-  QList<ReosHydraulicNetworkElement *> watershedHydrographSource =
-    mHydraulicNetwork->hydraulicNetworkElements( ReosHydrographNodeWatershed::staticType() );
-
-  for ( ReosHydraulicNetworkElement *elem : watershedHydrographSource )
-  {
-    ReosHydrographNodeWatershed *hsw = qobject_cast<ReosHydrographNodeWatershed *>( elem );
-    if ( hsw && hsw->watershed() == watershed )
-    {
-      ui->mAddRemoveHydraulicNetworkButton->setText( tr( "Remove watershed from network" ) );
-      ui->mAddRemoveHydraulicNetworkButton->setEnabled( true );
-      return hsw;
-    }
-  }
-
-  return nullptr;
-}
-
 void ReosWatershedWidget::setVisibleMapItems( bool visible )
 {
   for ( MapWatershed &mw : mMapWatersheds )
     mw.setVisible( visible );
 
   mLongitudinalProfileWidget->setVisibleStreamLine( visible );
-}
-
-void ReosWatershedWidget::updateNetworkButton()
-{
-  if ( !mHydraulicNetwork )
-  {
-    ui->mAddRemoveHydraulicNetworkButton->setText( tr( "No Hydraulic Network" ) );
-    ui->mAddRemoveHydraulicNetworkButton->setEnabled( false );
-    return;
-  }
-
-  if ( !currentWatershed() )
-  {
-    ui->mAddRemoveHydraulicNetworkButton->setText( tr( "No Watershed Selected" ) );
-    ui->mAddRemoveHydraulicNetworkButton->setEnabled( false );
-    return;
-  }
-
-  if ( currentNetworkNode() )
-  {
-    ui->mAddRemoveHydraulicNetworkButton->setText( tr( "Remove Watershed from Network" ) );
-    ui->mAddRemoveHydraulicNetworkButton->setEnabled( true );
-    return;
-  }
-
-  ui->mAddRemoveHydraulicNetworkButton->setText( tr( "Add Watershed to Network" ) );
-  ui->mAddRemoveHydraulicNetworkButton->setEnabled( true );
 }
 
 ReosWatershedDockWidget::ReosWatershedDockWidget( const ReosGuiContext &context, ReosWatershedModule *module, ReosHydraulicNetwork *hydraulicNetwork )

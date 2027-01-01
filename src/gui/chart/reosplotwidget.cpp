@@ -22,6 +22,8 @@
 #include <QMoveEvent>
 #include <QPen>
 #include <QPainter>
+#include <cmath>
+#include <qwt_scale_draw.h>
 #include <qwt_scale_map.h>
 
 #include "reosplotwidget.h"
@@ -407,11 +409,37 @@ static void setAxeType( ReosPlot_p *plot, QwtPlot::Axis axe, ReosPlotWidget::Axe
   }
 }
 
+class ReosScaledAxisDraw_p : public QwtScaleDraw
+{
+  public:
+    explicit ReosScaledAxisDraw_p( double factor ) : mFactor( factor ) {}
+    QwtText label( double value ) const override
+    {
+      double scaled = value * mFactor;
+      if ( std::fabs( scaled ) < 1e-9 )
+        scaled = 0.0;
+      return QwtText( QString::number( scaled, 'g', 6 ) );
+    }
+  private:
+    double mFactor = 1.0;
+};
+
 void ReosPlotWidget::setAxeXType( ReosPlotWidget::AxeType type )
 {
   mAxeType = type;
   setAxeType( mPlot, QwtPlot::xBottom, type );
   mCoordinatesWidget->setXType( type );
+}
+
+void ReosPlotWidget::setAxeXDisplayScaleFactor( double factor )
+{
+  if ( mPlot )
+  {
+    mPlot->setAxisScaleDraw( QwtPlot::xBottom, new ReosScaledAxisDraw_p( factor ) );
+    mPlot->replot();
+  }
+  if ( mCoordinatesWidget )
+    mCoordinatesWidget->setXScaleFactor( factor );
 }
 
 void ReosPlotWidget::setExtent( const QRectF &extent )
@@ -1068,7 +1096,9 @@ void CoordinatesWidget::updatePosition( const QPoint &pos )
   }
   else
   {
-    mLabelX->setText( QString::number( mPlot->canvasMap( QwtPlot::xBottom ).invTransform( pos.x() ), 'f', 2 ) );
+    const double xVal = mPlot->canvasMap( QwtPlot::xBottom ).invTransform( pos.x() ) * mXScaleFactor;
+    const int prec = ( mXScaleFactor != 1.0 ) ? 3 : 2;
+    mLabelX->setText( QObject::tr( "X: " ) + QString::number( xVal, 'f', prec ) );
   }
 
   QString prefix;
@@ -1089,4 +1119,9 @@ void CoordinatesWidget::updatePosition( const QPoint &pos )
 void CoordinatesWidget::setXType( const ReosPlotWidget::AxeType &xType )
 {
   mXType = xType;
+}
+
+void CoordinatesWidget::setXScaleFactor( double factor )
+{
+  mXScaleFactor = factor;
 }

@@ -191,6 +191,7 @@ class REOSGUI_EXPORT ReosPlotWidget: public QWidget
     void enableAutoScaleY( bool b );
 
     void setAxeXType( AxeType type );
+    void setAxeXDisplayScaleFactor( double factor );
     void setExtent( const QRectF &extent );
     void setAxeXExtent( double min, double max );
     void setAxeXExtent( const QDateTime &timeMin, const QDateTime &timeMax );
@@ -295,6 +296,7 @@ class CoordinatesWidget: public QWidget
     void updatePosition( const QPoint &pos );
 
     void setXType( const ReosPlotWidget::AxeType &xType );
+    void setXScaleFactor( double factor );
 
   private:
     QLabel *mLabelX = nullptr;
@@ -303,6 +305,7 @@ class CoordinatesWidget: public QWidget
     QwtPlot *mPlot = nullptr;
 
     ReosPlotWidget::AxeType mXType = ReosPlotWidget::AxeType::normal;
+    double mXScaleFactor = 1.0;
     bool mIsRightYEnabled = false;
 };
 

@@ -448,6 +448,9 @@ ReosParameterString *ReosParameterStringWidget::stringParameter()
 ReosParameterDoubleWidget::ReosParameterDoubleWidget( QWidget *parent, const QString &defaultName ):
   ReosParameterInLineWidget( parent, defaultName )
 {
+  mLabelUnit = new QLabel( this );
+  mLabelUnit->setVisible( false );
+  layout()->addWidget( mLabelUnit );
   finalizeWidget();
 }
 
@@ -463,11 +466,26 @@ void ReosParameterDoubleWidget::setDouble( ReosParameterDouble *value )
   updateValue();
 }
 
+void ReosParameterDoubleWidget::setUnitDisplay( double factor, const QString &unit, int precision )
+{
+  mDisplayFactor = factor;
+  mDisplayPrecision = precision;
+  if ( mLabelUnit )
+  {
+    mLabelUnit->setText( unit );
+    mLabelUnit->setVisible( !unit.isEmpty() );
+  }
+  updateValue();
+}
+
 void ReosParameterDoubleWidget::updateValue()
 {
   if ( doubleParameter() && doubleParameter()->isValid() )
   {
-    setTextValue( doubleParameter()->toString() );
+    if ( mDisplayPrecision >= 0 )
+      setTextValue( QString::number( doubleParameter()->value() * mDisplayFactor, 'f', mDisplayPrecision ) );
+    else
+      setTextValue( doubleParameter()->toString() );
     show();
   }
   else
@@ -482,12 +500,16 @@ void ReosParameterDoubleWidget::updateValue()
 
 void ReosParameterDoubleWidget::applyValue()
 {
-  if ( textHasChanged() && doubleParameter() && value() != doubleParameter()->value() )
+  if ( textHasChanged() && doubleParameter() )
   {
     bool ok = false;
     double v = ReosParameter::stringToDouble( textValue(), &ok );
     if ( ok )
-      doubleParameter()->setValue( v );
+    {
+      const double internalVal = ( mDisplayFactor > 0.0 ) ? ( v / mDisplayFactor ) : v;
+      if ( internalVal != doubleParameter()->value() )
+        doubleParameter()->setValue( internalVal );
+    }
     else
       doubleParameter()->setInvalid();
   }

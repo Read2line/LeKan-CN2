@@ -212,8 +212,8 @@
         <translation>流域名称</translation>
     </message>
     <message>
-        <source>Average elevation</source>
-        <translation>流域平均高程</translation>
+        <source>River length</source>
+        <translation>河道长度</translation>
     </message>
     <message>
         <source>Removing watershed</source>
@@ -276,7 +276,7 @@ It is not possible to have hydraulic watershed node for both downstream watershe
     </message>
     <message>
         <source>Longest stream path</source>
-        <translation>主河道长度</translation>
+        <translation>河道长度</translation>
     </message>
     <message>
         <source>Drop</source>
@@ -612,8 +612,8 @@ Adjust new watershed?</source>
         <translation>当前 DEM 纵断面（顺流优化）</translation>
     </message>
     <message>
-        <source>Distance (meter)</source>
-        <translation>河道里程 (m)</translation>
+        <source>Distance (km)</source>
+        <translation>河道里程 (km)</translation>
     </message>
     <message>
         <source>Elevation</source>

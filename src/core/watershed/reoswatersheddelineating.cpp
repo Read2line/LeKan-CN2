@@ -176,11 +176,6 @@ bool ReosWatershedDelineating::validateWatershed( bool &needAdjusting )
     std::unique_ptr<ReosDigitalElevationModel> dem;
     dem.reset( mGisEngine->getDigitalElevationModel( mDEMLayerId ) );
 
-    if ( mProcess->calculateAverageElevation() && mCalculateAverageElevation )
-      mCurrentWatershed->averageElevation()->setDerivedValue( mProcess->averageElevation() );
-    else if ( mCalculateAverageElevation && dem )
-      mCurrentWatershed->averageElevation()->setDerivedValue( dem->averageElevationOnGrid( mProcess->rasterizedWatershed(), mProcess->outputRasterExtent() ) );
-
     if ( dem && mCurrentWatershed->streamPath().count() > 1 )
     {
       const QPolygonF rawProfile = dem->elevationOnPolyline( mCurrentWatershed->streamPath(), mGisEngine->crs() );
@@ -598,9 +593,7 @@ void ReosWatershedDelineatingProcess::start()
   mOutputRasterExtent = ReosRasterExtent( newXOrigin, newYOrigin, colMax - colMin + 1, rowMax - rowMin + 1, mPredefinedRasterExtent.xCellSize(), mPredefinedRasterExtent.yCellSize() );
   mOutputRasterExtent.setCrs( mExtent.crs() );
 
-  // Calculate average elevation
-  if ( mCalculateAverageElevation && mEntryDem )
-    mAverageElevation = mEntryDem->averageElevationOnGrid( mRasterizedWatershed, mOutputRasterExtent, this );
+  // Average elevation calculation disabled
 
   mEntryDem.reset();
 

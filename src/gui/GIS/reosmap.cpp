@@ -644,8 +644,6 @@ QList<QAction *> ReosMap::mapToolActions()
   ret << mActionZoom;
   ret << mActionZoomIn;
   ret << mActionZoomOut;
-  ret << mActionPreviousZoom;
-  ret << mActionNextZoom;
 
   return ret;
 }

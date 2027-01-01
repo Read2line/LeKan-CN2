@@ -1001,7 +1001,6 @@ void ReosWatershed::connectParameters()
   connect( mDrop, &ReosParameter::needCalculation, this, &ReosWatershed::calculateDrop );
   connect( mLongestStreamPath, &ReosParameter::needCalculation, this, &ReosWatershed::calculateLongerPath );
   connect( mConcentrationTimeValue, &ReosParameterDuration::needCalculation, this, &ReosWatershed::calculateConcentrationTime );
-  connect( mAverageElevation, &ReosParameterDuration::needCalculation, this, &ReosWatershed::calculateAverageElevation );
 
   // updating concentration time after parameters changed
   connect( mArea, &ReosParameter::valueChanged, mConcentrationTimeValue, &ReosParameter::updateIfNecessary );
@@ -1185,36 +1184,7 @@ void ReosWatershed::calculateConcentrationTime()
 
 void ReosWatershed::calculateAverageElevation()
 {
-  ReosGisEngine *gisEngine = geographicalContext();
-  std::unique_ptr<ReosDigitalElevationModel> dem;
-  dem.reset( gisEngine->getTopDigitalElevationModel() );
-
-  if ( !dem )
-    gisEngine->error( tr( "Unable to calculate average elevation for watershed \"%1\" : no DEM available" ).arg( watershedName()->value() ) );
-  else
-    gisEngine->message( tr( "Average elevation calculation for watershed \"%1\" with DEM \"%2\"" ).arg( watershedName()->value(), gisEngine->layerName( dem->source() ) ) );
-
-  double gridResult = 0;
-
-  if ( mType == Automatic && dem && !mDelineatingReferenceLayer.isEmpty() && mDelineatingReferenceLayer == dem->source() )
-  {
-    auto it = mRasterizedWatershedData.find( mDelineatingReferenceLayer );
-    if ( it != mRasterizedWatershedData.end() )
-    {
-      ReosRasterWatershed::Watershed rasterizedWatershed = it->second.rasterizedWatershed.uncompressRaster();
-      gridResult = dem->averageElevationOnGrid( rasterizedWatershed, it->second.rasterizedWatershedExtent );
-    }
-
-    mAverageElevation->setDerivedValue( gridResult );
-  }
-  else if ( dem )
-  {
-    mAverageElevation->setDerivedValue( dem->averageElevationInPolygon( mDelineating, QString() ) );
-  }
-  else
-  {
-    mAverageElevation->setInvalid();
-  }
+  mAverageElevation->setInvalid();
 }
 
 ReosParameterDouble *ReosWatershed::averageElevation() const

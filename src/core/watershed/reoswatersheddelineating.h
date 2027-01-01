@@ -176,7 +176,7 @@ class REOSCORE_EXPORT ReosWatershedDelineating : public ReosModule
     ReosWatershed *mDownstreamWatershed = nullptr;
     QList<QPolygonF> mBurningLines;
     bool mIsBurningLineUpToDate = false;
-    bool mCalculateAverageElevation = true;
+    bool mCalculateAverageElevation = false;
 
     std::unique_ptr<ReosWatershedDelineatingProcess> mProcess;
 

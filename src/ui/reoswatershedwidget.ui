@@ -71,16 +71,9 @@
       <widget class="ReosParameterAreaWidget" name="mParameterAreaWidget" native="true"/>
      </item>
      <item>
-      <widget class="ReosParameterDoubleWidget" name="mParameterAverageElevationWidget" native="true"/>
+      <widget class="ReosParameterDoubleWidget" name="mParameterLengthWidget" native="true"/>
      </item>
     </layout>
-   </item>
-   <item>
-    <widget class="QPushButton" name="mAddRemoveHydraulicNetworkButton">
-     <property name="text">
-      <string>Add to Hydraulic Network</string>
-     </property>
-    </widget>
    </item>
   </layout>
  </widget>
