@@ -521,54 +521,137 @@ QPolygonF ReosWatershed::buildSichuanSlopeProfile( const QPolygonF &rawDemProfil
   if ( mono.size() < 2 )
     return mono;
 
-  // 2. 按 1.0 km ~ 1.5 km（目标步长 1250 m）均匀取点，分段线性插值高程
+  // 2. 在 [1000 m, 1500 m] 区间内优先选取真实 DEM 坡度变化最显著的转折点
   const double x0 = mono.first().x();
   const double totalL = mono.last().x() - x0;
   if ( totalL <= 0.0 )
     return mono;
 
-  int segments = 1;
-  if ( totalL > 1500.0 )
-  {
-    segments = std::max( 1, static_cast<int>( std::round( totalL / 1250.0 ) ) );
-  }
-  else
+  if ( totalL <= 1500.0 )
   {
     if ( mono.size() <= 8 )
       return mono;
-    segments = 6;
+    // 短河道（≤1.5km）按约 6 段取真实转折点
+    const double step = totalL / 6.0;
+    QPolygonF shortRes;
+    shortRes.append( mono.first() );
+    int cur = 0;
+    for ( int k = 1; k < 6; ++k )
+    {
+      const double targetX = x0 + k * step;
+      while ( cur + 1 < mono.size() - 1 && mono.at( cur + 1 ).x() < targetX )
+        ++cur;
+      if ( cur > 0 && mono.at( cur ).x() > shortRes.last().x() )
+        shortRes.append( mono.at( cur ) );
+    }
+    if ( mono.last().x() > shortRes.last().x() )
+      shortRes.append( mono.last() );
+    return shortRes;
   }
 
-  const double step = totalL / static_cast<double>( segments );
+  const double minStep = 1000.0;
+  const double maxStep = 1500.0;
+  const double lastX = mono.last().x();
 
   QPolygonF result;
-  result.reserve( segments + 1 );
   result.append( mono.first() );
 
-  int cursor = 0;
-  for ( int k = 1; k < segments; ++k )
+  int curIdx = 0;
+  while ( curIdx < mono.size() - 1 )
   {
-    const double targetX = x0 + k * step;
-    while ( cursor + 1 < mono.size() - 1 && mono.at( cursor + 1 ).x() < targetX )
-      ++cursor;
-
-    const QPointF &p1 = mono.at( cursor );
-    const QPointF &p2 = mono.at( cursor + 1 );
-    double interpY = p1.y();
-    const double segDx = p2.x() - p1.x();
-    if ( segDx > 0.0 )
+    const double curX = mono.at( curIdx ).x();
+    const double rem = lastX - curX;
+    if ( rem <= maxStep )
     {
-      const double t = std::clamp( ( targetX - p1.x() ) / segDx, 0.0, 1.0 );
-      interpY = p1.y() + t * ( p2.y() - p1.y() );
+      break;
     }
-    // 再次确保无数值误差导致的反坡
-    if ( interpY > result.last().y() )
-      interpY = result.last().y();
 
-    result.append( QPointF( targetX, interpY ) );
+    // 若剩余长度在 1500~2000m 之间，避免末段过短，将窗口收缩为 [rem*0.42, rem*0.58]
+    double winMin = curX + minStep;
+    double winMax = curX + maxStep;
+    if ( rem < 2000.0 )
+    {
+      winMin = curX + rem * 0.42;
+      winMax = curX + rem * 0.58;
+    }
+
+    int candStart = -1;
+    int candEnd = -1;
+    for ( int i = curIdx + 1; i < mono.size() - 1; ++i )
+    {
+      const double x = mono.at( i ).x();
+      if ( x >= winMin && candStart < 0 )
+        candStart = i;
+      if ( x <= winMax )
+        candEnd = i;
+      else
+        break;
+    }
+
+    int chosenIdx = -1;
+    if ( candStart >= 0 && candEnd >= candStart )
+    {
+      // 在窗口内寻找坡度转折最明显的真实 DEM 采样点（相对前后锚点连线的垂直高程偏离最大）
+      const int lookAheadIdx = std::min( mono.size() - 1, candEnd + std::max( 1, ( candEnd - candStart ) / 2 ) );
+      const QPointF &pStart = mono.at( curIdx );
+      const QPointF &pAhead = mono.at( lookAheadIdx );
+      const double spanX = pAhead.x() - pStart.x();
+
+      double bestScore = -1.0;
+      for ( int i = candStart; i <= candEnd; ++i )
+      {
+        const QPointF &p = mono.at( i );
+        double dev = 0.0;
+        if ( spanX > 0.0 )
+        {
+          const double expectedY = pStart.y() + ( pAhead.y() - pStart.y() ) * ( ( p.x() - pStart.x() ) / spanX );
+          dev = std::fabs( p.y() - expectedY );
+        }
+        // 微弱偏好窗口中部（约 1250m），避免在完全平直段永远贴边
+        const double centerX = 0.5 * ( winMin + winMax );
+        const double centerBonus = 1.0 - 0.15 * std::fabs( p.x() - centerX ) / std::max( 1.0, winMax - winMin );
+        const double score = dev + 0.05 * centerBonus;
+        if ( score > bestScore )
+        {
+          bestScore = score;
+          chosenIdx = i;
+        }
+      }
+    }
+
+    if ( chosenIdx > curIdx )
+    {
+      result.append( mono.at( chosenIdx ) );
+      curIdx = chosenIdx;
+    }
+    else
+    {
+      // 若 DEM 点极稀疏（两点间距 > 1500m），取下一个真实点或按 1250m 插值
+      const double targetX = curX + 1250.0;
+      int nextIdx = curIdx + 1;
+      while ( nextIdx < mono.size() - 1 && mono.at( nextIdx ).x() < targetX )
+        ++nextIdx;
+      const QPointF &p1 = mono.at( nextIdx - 1 );
+      const QPointF &p2 = mono.at( nextIdx );
+      double interpY = p1.y();
+      const double segDx = p2.x() - p1.x();
+      if ( segDx > 0.0 )
+      {
+        const double t = std::clamp( ( targetX - p1.x() ) / segDx, 0.0, 1.0 );
+        interpY = p1.y() + t * ( p2.y() - p1.y() );
+      }
+      if ( interpY > result.last().y() )
+        interpY = result.last().y();
+      result.append( QPointF( targetX, interpY ) );
+      curIdx = nextIdx;
+      if ( mono.at( curIdx ).x() <= targetX )
+        ++curIdx;
+    }
   }
 
-  result.append( mono.last() );
+  if ( mono.last().x() > result.last().x() )
+    result.append( mono.last() );
+
   return result;
 }
 

@@ -19,6 +19,15 @@
 #include <QLayout>
 #include <QAction>
 #include <QHeaderView>
+#include <QPushButton>
+#include <QFileDialog>
+#include <QMessageBox>
+#include <QDesktopServices>
+#include <QUrl>
+#include <QFile>
+#include <QFileInfo>
+#include <QDataStream>
+#include <cmath>
 #include <QGraphicsSceneMouseEvent>
 
 #include "reoswatershed.h"
@@ -78,7 +87,14 @@ ReosLongitudinalProfileWidget::ReosLongitudinalProfileWidget( const ReosGuiConte
   QToolBar *profileToolBar = new QToolBar;
   profileToolBar->setIconSize( ReosStyleRegistery::instance()->toolBarIconSize( this ) );
   profileToolBar->addActions( mProfile->actionsToolBar() );
-  ui->mWidgetToolProfile->layout()->addWidget( profileToolBar );
+  QHBoxLayout *profileBarLayout = qobject_cast<QHBoxLayout *>( ui->mWidgetToolProfile->layout() );
+  profileBarLayout->addWidget( profileToolBar );
+  profileBarLayout->addStretch( 1 );
+  QPushButton *exportExcelBtn = new QPushButton( tr( "Export Excel" ), ui->mWidgetToolProfile );
+  exportExcelBtn->setMinimumHeight( 26 );
+  exportExcelBtn->setStyleSheet( QStringLiteral( "QPushButton { padding: 3px 12px; }" ) );
+  profileBarLayout->addWidget( exportExcelBtn );
+  connect( exportExcelBtn, &QPushButton::clicked, this, &ReosLongitudinalProfileWidget::onExportExcel );
 
 //****** set up stream line tools
   mMapToolDrawStreamLine = new ReosMapToolDrawPolyline( mMap );
@@ -211,7 +227,7 @@ void ReosLongitudinalProfileWidget::updateProfile()
   }
   else
   {
-    txtSlope = ReosParameter::doubleToString( averageSlope * 1000, 2 );
+    txtSlope = QString::number( averageSlope * 1000, 'f', 2 );
     txtSlope.append( " " );
     txtSlope.append( QChar( 0x2030 ) );
   }
@@ -230,7 +246,7 @@ void ReosLongitudinalProfileWidget::updateProfile()
   }
   else
   {
-    txtLength = ReosParameter::doubleToString( horizontalLength, 0 );
+    txtLength = QString::number( horizontalLength, 'f', 0 );
     txtLength.append( tr( " m" ) );
   }
 
@@ -244,7 +260,7 @@ void ReosLongitudinalProfileWidget::updateProfile()
   else
   {
     drop = profile.first().y() - profile.last().y() ;
-    txtDrop = ReosParameter::doubleToString( drop );
+    txtDrop = QString::number( drop, 'f', 2 );
   }
 
   ui->mLabelTotalLength->setText( txtLength );
@@ -438,4 +454,320 @@ void ReosLongitudinalProfileWidget::drawStreamLinefromPointToUpStream()
 
     }
   }
+}
+
+namespace
+{
+  quint32 zipCrc32( const QByteArray &data )
+  {
+    quint32 crc = 0xFFFFFFFFu;
+    for ( unsigned char b : data )
+    {
+      crc ^= b;
+      for ( int k = 0; k < 8; ++k )
+        crc = ( crc & 1u ) ? ( ( crc >> 1 ) ^ 0xEDB88320u ) : ( crc >> 1 );
+    }
+    return crc ^ 0xFFFFFFFFu;
+  }
+
+  bool writeStoreZip( const QString &filePath, const QList<QPair<QByteArray, QByteArray>> &entries )
+  {
+    QFile outFile( filePath );
+    if ( !outFile.open( QIODevice::WriteOnly ) )
+      return false;
+
+    QDataStream out( &outFile );
+    out.setByteOrder( QDataStream::LittleEndian );
+
+    struct CdRecord
+    {
+      QByteArray name;
+      quint32 crc;
+      quint32 size;
+      quint32 offset;
+    };
+    QVector<CdRecord> records;
+    records.reserve( entries.size() );
+
+    for ( const auto &entry : entries )
+    {
+      const QByteArray &name = entry.first;
+      const QByteArray &data = entry.second;
+      const quint32 crc = zipCrc32( data );
+      const quint32 size = static_cast<quint32>( data.size() );
+      const quint32 offset = static_cast<quint32>( outFile.pos() );
+
+      out << quint32( 0x04034B50u )
+          << quint16( 20 ) << quint16( 0 ) << quint16( 0 )
+          << quint16( 0 ) << quint16( 0 )
+          << crc << size << size
+          << quint16( name.size() ) << quint16( 0 );
+      out.writeRawData( name.constData(), name.size() );
+      out.writeRawData( data.constData(), data.size() );
+
+      records.append( {name, crc, size, offset} );
+    }
+
+    const quint32 cdStart = static_cast<quint32>( outFile.pos() );
+    for ( const CdRecord &rec : records )
+    {
+      out << quint32( 0x02014B50u )
+          << quint16( 20 ) << quint16( 20 ) << quint16( 0 ) << quint16( 0 )
+          << quint16( 0 ) << quint16( 0 )
+          << rec.crc << rec.size << rec.size
+          << quint16( rec.name.size() ) << quint16( 0 ) << quint16( 0 )
+          << quint16( 0 ) << quint16( 0 ) << quint32( 0 )
+          << rec.offset;
+      out.writeRawData( rec.name.constData(), rec.name.size() );
+    }
+    const quint32 cdSize = static_cast<quint32>( outFile.pos() ) - cdStart;
+
+    out << quint32( 0x06054B50u )
+        << quint16( 0 ) << quint16( 0 )
+        << quint16( records.size() ) << quint16( records.size() )
+        << cdSize << cdStart << quint16( 0 );
+
+    outFile.close();
+    return true;
+  }
+
+  QString xmlEsc( const QString &s )
+  {
+    QString r = s;
+    r.replace( '&', QStringLiteral( "&amp;" ) );
+    r.replace( '<', QStringLiteral( "&lt;" ) );
+    r.replace( '>', QStringLiteral( "&gt;" ) );
+    return r;
+  }
+
+  QString inlineStrCell( const QString &ref, int styleId, const QString &text )
+  {
+    return QStringLiteral( "<c r=\"%1\" s=\"%2\" t=\"inlineStr\"><is><t>%3</t></is></c>" )
+           .arg( ref ).arg( styleId ).arg( xmlEsc( text ) );
+  }
+
+  QString numCell( const QString &ref, int styleId, const QString &valStr )
+  {
+    return QStringLiteral( "<c r=\"%1\" s=\"%2\"><v>%3</v></c>" )
+           .arg( ref ).arg( styleId ).arg( valStr );
+  }
+
+  QString formulaCell( const QString &ref, int styleId, const QString &formula, const QString &cachedVal )
+  {
+    return QStringLiteral( "<c r=\"%1\" s=\"%2\"><f>%3</f><v>%4</v></c>" )
+           .arg( ref ).arg( styleId ).arg( xmlEsc( formula ) ).arg( cachedVal );
+  }
+}
+
+void ReosLongitudinalProfileWidget::onExportExcel()
+{
+  const QPolygonF &profile = mProfile->profile();
+  if ( profile.size() < 2 )
+    return;
+
+  ReosSettings settings;
+  const QString lastDir = settings.value( QStringLiteral( "Path/ExportExcel" ) ).toString();
+  QString wsName = mCurrentWatershed ? mCurrentWatershed->watershedName()->value() : QStringLiteral( "流域" );
+  wsName.replace( '/', '_' ).replace( '\\', '_' ).replace( ':', '_' );
+  const QString defaultPath = lastDir.isEmpty()
+                              ? QStringLiteral( "%1_河道纵断面比降计算表.xlsx" ).arg( wsName )
+                              : QStringLiteral( "%1/%2_河道纵断面比降计算表.xlsx" ).arg( lastDir, wsName );
+
+  QString fileName = QFileDialog::getSaveFileName( this, tr( "Export Longitudinal Profile to Excel" ), defaultPath, tr( "Excel Workbook (*.xlsx)" ) );
+  if ( fileName.isEmpty() )
+    return;
+  if ( !fileName.endsWith( QStringLiteral( ".xlsx" ), Qt::CaseInsensitive ) )
+    fileName.append( QStringLiteral( ".xlsx" ) );
+
+  settings.setValue( QStringLiteral( "Path/ExportExcel" ), QFileInfo( fileName ).path() );
+
+  const int n = profile.size();
+  const int firstDataRow = 6;
+  const int lastDataRow = firstDataRow + n - 1;
+  const double h0 = profile.last().y();
+
+  double totalL = 0.0;
+  double sumAreaTerm = 0.0;
+  for ( int i = 1; i < n; ++i )
+  {
+    const double li = std::fabs( profile.at( i ).x() - profile.at( i - 1 ).x() );
+    const double hPrev = profile.at( i - 1 ).y() - h0;
+    const double hCurr = profile.at( i ).y() - h0;
+    totalL += li;
+    sumAreaTerm += ( hPrev + hCurr ) * li;
+  }
+  const double slopePermille = ( totalL > 0.0 ) ? ( sumAreaTerm / ( totalL * totalL ) * 1000.0 ) : 0.0;
+  const double areaKm2 = ( mCurrentWatershed && mCurrentWatershed->area()->isValid() )
+                         ? mCurrentWatershed->area()->value().valueKm2()
+                         : 0.0;
+
+  QString sheetXml;
+  sheetXml += QStringLiteral( "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" );
+  sheetXml += QStringLiteral( "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">" );
+  sheetXml += QStringLiteral( "<cols>"
+                              "<col min=\"1\" max=\"1\" width=\"18\" customWidth=\"1\"/>"
+                              "<col min=\"2\" max=\"2\" width=\"16\" customWidth=\"1\"/>"
+                              "<col min=\"3\" max=\"3\" width=\"16\" customWidth=\"1\"/>"
+                              "<col min=\"4\" max=\"4\" width=\"16\" customWidth=\"1\"/>"
+                              "<col min=\"5\" max=\"5\" width=\"20\" customWidth=\"1\"/>"
+                              "</cols>" );
+  sheetXml += QStringLiteral( "<sheetData>" );
+
+  // 第 1 行：流域特征汇总表头
+  sheetXml += QStringLiteral( "<row r=\"1\" ht=\"22\" customHeight=\"1\">" );
+  sheetXml += inlineStrCell( QStringLiteral( "A1" ), 1, QStringLiteral( "集雨面积（km²）" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "B1" ), 1, QStringLiteral( "河长（km）" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "C1" ), 1, QStringLiteral( "比降（‰）" ) );
+  sheetXml += QStringLiteral( "</row>" );
+
+  // 第 2 行：流域特征汇总数据（河长与比降均带动态 Excel 公式）
+  sheetXml += QStringLiteral( "<row r=\"2\" ht=\"20\" customHeight=\"1\">" );
+  sheetXml += numCell( QStringLiteral( "A2" ), 4, QString::number( areaKm2, 'f', 2 ) );
+  sheetXml += formulaCell( QStringLiteral( "B2" ), 5,
+                           QStringLiteral( "A%1/1000" ).arg( lastDataRow ),
+                           QString::number( totalL / 1000.0, 'f', 3 ) );
+  sheetXml += formulaCell( QStringLiteral( "C2" ), 4,
+                           QStringLiteral( "SUM(E%1:E%2)/(A%2^2)*1000" ).arg( firstDataRow + 1 ).arg( lastDataRow ),
+                           QString::number( slopePermille, 'f', 2 ) );
+  sheetXml += QStringLiteral( "</row>" );
+
+  // 第 5 行：纵断面比降计算表明细表头
+  sheetXml += QStringLiteral( "<row r=\"5\" ht=\"22\" customHeight=\"1\">" );
+  sheetXml += inlineStrCell( QStringLiteral( "A5" ), 1, QStringLiteral( "里程(m)" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "B5" ), 1, QStringLiteral( "高程H（m）" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "C5" ), 1, QStringLiteral( "分段长Li（m）" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "D5" ), 1, QStringLiteral( "高差hi（m）" ) );
+  sheetXml += inlineStrCell( QStringLiteral( "E5" ), 1, QStringLiteral( "(hi-1+hi)*Li" ) );
+  sheetXml += QStringLiteral( "</row>" );
+
+  // 第 6 行起：纵断面数据行（分段长、高差、梯形项均带动态 Excel 公式）
+  for ( int i = 0; i < n; ++i )
+  {
+    const int r = firstDataRow + i;
+    const double xi = profile.at( i ).x();
+    const double Hi = profile.at( i ).y();
+    const double hi = Hi - h0;
+
+    sheetXml += QStringLiteral( "<row r=\"%1\" ht=\"19\" customHeight=\"1\">" ).arg( r );
+    sheetXml += numCell( QStringLiteral( "A%1" ).arg( r ), 3, QString::number( xi, 'f', 0 ) );
+    sheetXml += numCell( QStringLiteral( "B%1" ).arg( r ), 4, QString::number( Hi, 'f', 2 ) );
+
+    if ( i == 0 )
+    {
+      sheetXml += inlineStrCell( QStringLiteral( "C%1" ).arg( r ), 2, QStringLiteral( "-" ) );
+    }
+    else
+    {
+      const double li = std::fabs( xi - profile.at( i - 1 ).x() );
+      sheetXml += formulaCell( QStringLiteral( "C%1" ).arg( r ), 3,
+                               QStringLiteral( "A%1-A%2" ).arg( r ).arg( r - 1 ),
+                               QString::number( li, 'f', 0 ) );
+    }
+
+    sheetXml += formulaCell( QStringLiteral( "D%1" ).arg( r ), 4,
+                             QStringLiteral( "B%1-$B$%2" ).arg( r ).arg( lastDataRow ),
+                             QString::number( hi, 'f', 2 ) );
+
+    if ( i == 0 )
+    {
+      sheetXml += inlineStrCell( QStringLiteral( "E%1" ).arg( r ), 2, QStringLiteral( "-" ) );
+    }
+    else
+    {
+      const double li = std::fabs( xi - profile.at( i - 1 ).x() );
+      const double hPrev = profile.at( i - 1 ).y() - h0;
+      sheetXml += formulaCell( QStringLiteral( "E%1" ).arg( r ), 3,
+                               QStringLiteral( "(D%1+D%2)*C%2" ).arg( r - 1 ).arg( r ),
+                               QString::number( ( hPrev + hi ) * li, 'f', 0 ) );
+    }
+
+    sheetXml += QStringLiteral( "</row>" );
+  }
+
+  sheetXml += QStringLiteral( "</sheetData></worksheet>" );
+
+  const QByteArray contentTypesXml =
+    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+    "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
+    "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>"
+    "<Default Extension=\"xml\" ContentType=\"application/xml\"/>"
+    "<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>"
+    "<Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>"
+    "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>"
+    "</Types>";
+
+  const QByteArray rootRelsXml =
+    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+    "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+    "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>"
+    "</Relationships>";
+
+  const QByteArray workbookXml =
+    QStringLiteral(
+      "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+      "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" "
+      "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
+      "<sheets><sheet name=\"河道纵断面比降\" sheetId=\"1\" r:id=\"rId1\"/></sheets>"
+      "</workbook>" ).toUtf8();
+
+  const QByteArray workbookRelsXml =
+    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+    "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+    "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/>"
+    "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>"
+    "</Relationships>";
+
+  const QByteArray stylesXml =
+    QStringLiteral(
+      "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+      "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
+      "<numFmts count=\"3\">"
+      "<numFmt numFmtId=\"164\" formatCode=\"0\"/>"
+      "<numFmt numFmtId=\"165\" formatCode=\"0.00\"/>"
+      "<numFmt numFmtId=\"166\" formatCode=\"0.000\"/>"
+      "</numFmts>"
+      "<fonts count=\"2\">"
+      "<font><sz val=\"10\"/><name val=\"Times New Roman\"/></font>"
+      "<font><b/><sz val=\"10\"/><name val=\"宋体\"/></font>"
+      "</fonts>"
+      "<fills count=\"2\">"
+      "<fill><patternFill patternType=\"none\"/></fill>"
+      "<fill><patternFill patternType=\"gray125\"/></fill>"
+      "</fills>"
+      "<borders count=\"2\">"
+      "<border><left/><right/><top/><bottom/><diagonal/></border>"
+      "<border>"
+      "<left style=\"thin\"><color auto=\"1\"/></left>"
+      "<right style=\"thin\"><color auto=\"1\"/></right>"
+      "<top style=\"thin\"><color auto=\"1\"/></top>"
+      "<bottom style=\"thin\"><color auto=\"1\"/></bottom>"
+      "<diagonal/>"
+      "</border>"
+      "</borders>"
+      "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
+      "<cellXfs count=\"6\">"
+      "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
+      "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf>"
+      "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf>"
+      "<xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf>"
+      "<xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf>"
+      "<xf numFmtId=\"166\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf>"
+      "</cellXfs>"
+      "</styleSheet>" ).toUtf8();
+
+  QList<QPair<QByteArray, QByteArray>> entries;
+  entries.append( {"[Content_Types].xml", contentTypesXml} );
+  entries.append( {"_rels/.rels", rootRelsXml} );
+  entries.append( {"xl/workbook.xml", workbookXml} );
+  entries.append( {"xl/_rels/workbook.xml.rels", workbookRelsXml} );
+  entries.append( {"xl/styles.xml", stylesXml} );
+  entries.append( {"xl/worksheets/sheet1.xml", sheetXml.toUtf8()} );
+
+  if ( !writeStoreZip( fileName, entries ) )
+  {
+    QMessageBox::warning( this, tr( "Export Excel" ), tr( "Failed to export Excel file." ) );
+    return;
+  }
+
+  QDesktopServices::openUrl( QUrl::fromLocalFile( fileName ) );
 }

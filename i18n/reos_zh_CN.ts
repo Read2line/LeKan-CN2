@@ -118,12 +118,20 @@
         <translation>欢迎使用</translation>
     </message>
     <message>
+        <source>What do you want ?</source>
+        <translation>请选择操作</translation>
+    </message>
+    <message>
         <source>New Project</source>
         <translation>新建工程</translation>
     </message>
     <message>
         <source>Open Project</source>
         <translation>打开工程</translation>
+    </message>
+    <message>
+        <source>Recent Project</source>
+        <translation>最近打开的工程</translation>
     </message>
     <message>
         <source>Recent Projects</source>
@@ -505,7 +513,23 @@ Adjust new watershed?</source>
     </message>
     <message>
         <source>Watershed Profile Slope</source>
-        <translation>河道纵断面比降（四川省水文手册）</translation>
+        <translation>河道纵断面比降</translation>
+    </message>
+    <message>
+        <source>Export Excel</source>
+        <translation>导出 Excel</translation>
+    </message>
+    <message>
+        <source>Export Longitudinal Profile to Excel</source>
+        <translation>导出河道纵断面比降计算表</translation>
+    </message>
+    <message>
+        <source>Excel Workbook (*.xlsx)</source>
+        <translation>Excel 工作簿 (*.xlsx)</translation>
+    </message>
+    <message>
+        <source>Failed to export Excel file.</source>
+        <translation>导出 Excel 文件失败，请检查文件是否被占用。</translation>
     </message>
     <message>
         <source>Total Length</source>

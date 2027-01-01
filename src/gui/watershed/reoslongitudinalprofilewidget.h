@@ -67,6 +67,7 @@ class ReosLongitudinalProfileWidget : public ReosActionWidget
     void drawStreamLinefromPointToUpStream();
     void updateWithDirectionTools();
     void onOpened();
+    void onExportExcel();
 
   private:
     Ui::ReosLongitudinalProfileWidget *ui;

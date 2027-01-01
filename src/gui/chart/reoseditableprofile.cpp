@@ -271,6 +271,9 @@ QVariant ReosEditableProfileModel::data( const QModelIndex &index, int role ) co
   if ( !index.isValid() )
     return QVariant();
 
+  if ( role == Qt::TextAlignmentRole )
+    return Qt::AlignCenter;
+
   if ( role == Qt::DisplayRole || role == Qt::EditRole )
   {
     if ( index.row() == mPoints.count() )
@@ -287,20 +290,20 @@ QVariant ReosEditableProfileModel::data( const QModelIndex &index, int role ) co
       const double h0 = mPoints.last().y();
       const QPointF &pt = mPoints.at( row );
       if ( index.column() == 0 )
-        return ReosParameter::doubleToString( pt.x(), 0 );
+        return QString::number( pt.x(), 'f', 0 );
       if ( index.column() == 1 )
-        return ReosParameter::doubleToString( pt.y(), 2 );
+        return QString::number( pt.y(), 'f', 2 );
       if ( index.column() == 2 )
       {
         if ( row == 0 )
           return QStringLiteral( "-" );
         const double li = fabs( pt.x() - mPoints.at( row - 1 ).x() );
-        return ReosParameter::doubleToString( li, 0 );
+        return QString::number( li, 'f', 0 );
       }
       if ( index.column() == 3 )
       {
         const double hi = pt.y() - h0;
-        return ReosParameter::doubleToString( hi, 2 );
+        return QString::number( hi, 'f', 2 );
       }
       if ( index.column() == 4 )
       {
@@ -309,7 +312,7 @@ QVariant ReosEditableProfileModel::data( const QModelIndex &index, int role ) co
         const double li = fabs( pt.x() - mPoints.at( row - 1 ).x() );
         const double hPrev = mPoints.at( row - 1 ).y() - h0;
         const double hCurr = pt.y() - h0;
-        return ReosParameter::doubleToString( ( hPrev + hCurr ) * li, 0 );
+        return QString::number( ( hPrev + hCurr ) * li, 'f', 0 );
       }
     }
   }
