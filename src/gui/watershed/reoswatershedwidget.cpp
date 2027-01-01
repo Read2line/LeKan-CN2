@@ -15,6 +15,7 @@
 #include "reosmenupopulator.h"
 #include "reosexportwatershedtovectordialog.h"
 #include "reosdockwidget.h"
+#include "reosguicontext.h"
 #include "reosstyleregistery.h"
 
 ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, ReosWatershedModule *module, ReosHydraulicNetwork *hydraulicNetwork, ReosDockWidget *parent ) :
