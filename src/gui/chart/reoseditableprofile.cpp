@@ -44,12 +44,6 @@ ReosEditableProfile::ReosEditableProfile():
   connect( &mModel, &ReosEditableProfileModel::pointInserted, this, &ReosEditableProfile::itemChanged );
   connect( &mModel, &ReosEditableProfileModel::pointRemoved, this, &ReosEditableProfile::itemChanged );
 
-  mActionEditProfile->setCheckable( true );
-  mActionGroup->addAction( mActionEditProfile );
-  mActionGroup->setExclusive( true );
-
-  connect( mActionRemovePoint, &QAction::triggered, this, &ReosEditableProfile::deletePoint );
-  connect( mActionInsertPoint, &QAction::triggered, this, &ReosEditableProfile::insertPoint );
   connect( mActionZoomExtent, &QAction::triggered, this, &ReosEditableProfile::zoomExtent );
 }
 
@@ -57,19 +51,6 @@ void ReosEditableProfile::attach( ReosPlot_p *plot )
 {
   mPlot = plot;
   ReosPlotItem::attach( plot );
-
-  mPickerEditPoint = new ReosPlotPickerEditPoint_p( plot );
-  connect( mPickerEditPoint, &ReosPlotPickerEditPoint_p::rightClick, this, &ReosEditableProfile::contextMenuEdition );
-  connect( mPickerEditPoint, &ReosPlotPicker_p::activated, this, &ReosEditableProfile::pickerActivated );
-  connect( mPickerEditPoint, &ReosPlotPicker_p::deactivated, this, &ReosEditableProfile::activateZoomer );
-  connect( mPickerEditPoint, &ReosPlotPicker_p::deactivated, mPlot, [this] {mPlot->enableAutoScale( true );} );
-  connect( mPickerEditPoint, &ReosPlotPickerEditPoint_p::purposeBeginMove, this, &ReosEditableProfile::beginMove );
-  connect( mPickerEditPoint, &ReosPlotPickerEditPoint_p::moved, this, &ReosEditableProfile::movePoint );
-  connect( mPickerEditPoint, &ReosPlotPickerEditPoint_p::moveFinished, this, &ReosEditableProfile::endMovePoint );
-  mPickerEditPoint->setEnabled( false );
-
-  mPickerEditPoint->setAction( mActionEditProfile );
-
 }
 
 QAbstractTableModel *ReosEditableProfile::tableModel()
@@ -273,7 +254,7 @@ QVariant ReosEditableProfileModel::data( const QModelIndex &index, int role ) co
       const double h0 = mPoints.last().y();
       const QPointF &pt = mPoints.at( row );
       if ( index.column() == 0 )
-        return QString::number( pt.x() / 1000.0, 'f', 3 );
+        return QString::number( pt.x() / 1000.0, 'f', 2 );
       if ( index.column() == 1 )
         return QString::number( pt.y(), 'f', 2 );
       if ( index.column() == 2 )
@@ -281,7 +262,7 @@ QVariant ReosEditableProfileModel::data( const QModelIndex &index, int role ) co
         if ( row == 0 )
           return QStringLiteral( "-" );
         const double liKm = fabs( pt.x() - mPoints.at( row - 1 ).x() ) / 1000.0;
-        return QString::number( liKm, 'f', 3 );
+        return QString::number( liKm, 'f', 2 );
       }
       if ( index.column() == 3 )
       {

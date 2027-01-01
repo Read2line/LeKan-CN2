@@ -1097,8 +1097,7 @@ void CoordinatesWidget::updatePosition( const QPoint &pos )
   else
   {
     const double xVal = mPlot->canvasMap( QwtPlot::xBottom ).invTransform( pos.x() ) * mXScaleFactor;
-    const int prec = ( mXScaleFactor != 1.0 ) ? 3 : 2;
-    mLabelX->setText( QObject::tr( "X: " ) + QString::number( xVal, 'f', prec ) );
+    mLabelX->setText( QObject::tr( "X: " ) + QString::number( xVal, 'f', 2 ) );
   }
 
   QString prefix;

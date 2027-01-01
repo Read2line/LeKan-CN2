@@ -242,7 +242,7 @@ void ReosLongitudinalProfileWidget::updateProfile()
   }
   else
   {
-    txtLength = QString::number( horizontalLength / 1000.0, 'f', 3 );
+    txtLength = QString::number( horizontalLength / 1000.0, 'f', 2 );
     txtLength.append( tr( " km" ) );
   }
 
@@ -621,9 +621,9 @@ void ReosLongitudinalProfileWidget::onExportExcel()
   // Row 2: Watershed summary values (length in km and weighted average slope in permille with Excel formulas)
   sheetXml += QStringLiteral( "<row r=\"2\" ht=\"20\" customHeight=\"1\">" );
   sheetXml += numCell( QStringLiteral( "A2" ), 4, QString::number( areaKm2, 'f', 2 ) );
-  sheetXml += formulaCell( QStringLiteral( "B2" ), 5,
+  sheetXml += formulaCell( QStringLiteral( "B2" ), 4,
                            QStringLiteral( "SUM(C%1:C%2)" ).arg( firstDataRow + 1 ).arg( lastDataRow ),
-                           QString::number( totalLKm, 'f', 3 ) );
+                           QString::number( totalLKm, 'f', 2 ) );
   sheetXml += formulaCell( QStringLiteral( "C2" ), 4,
                            QStringLiteral( "SUM(E%1:E%2)/(B2^2)" ).arg( firstDataRow + 1 ).arg( lastDataRow ),
                            QString::number( slopePermille, 'f', 2 ) );
@@ -647,7 +647,7 @@ void ReosLongitudinalProfileWidget::onExportExcel()
     const double hi = Hi - h0;
 
     sheetXml += QStringLiteral( "<row r=\"%1\" ht=\"19\" customHeight=\"1\">" ).arg( r );
-    sheetXml += numCell( QStringLiteral( "A%1" ).arg( r ), 5, QString::number( xiKm, 'f', 3 ) );
+    sheetXml += numCell( QStringLiteral( "A%1" ).arg( r ), 4, QString::number( xiKm, 'f', 2 ) );
     sheetXml += numCell( QStringLiteral( "B%1" ).arg( r ), 4, QString::number( Hi, 'f', 2 ) );
 
     if ( i == 0 )
@@ -657,9 +657,9 @@ void ReosLongitudinalProfileWidget::onExportExcel()
     else
     {
       const double liKm = std::fabs( profile.at( i ).x() - profile.at( i - 1 ).x() ) / 1000.0;
-      sheetXml += formulaCell( QStringLiteral( "C%1" ).arg( r ), 5,
+      sheetXml += formulaCell( QStringLiteral( "C%1" ).arg( r ), 4,
                                QStringLiteral( "A%1-A%2" ).arg( r ).arg( r - 1 ),
-                               QString::number( liKm, 'f', 3 ) );
+                               QString::number( liKm, 'f', 2 ) );
     }
 
     sheetXml += formulaCell( QStringLiteral( "D%1" ).arg( r ), 4,

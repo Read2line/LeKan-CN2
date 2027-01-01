@@ -49,7 +49,7 @@ ReosWatershedWidget::ReosWatershedWidget( const ReosGuiContext &guiContext, Reos
   ui->mParameterSlopeWidget->setDefaultName( tr( "Average Slope" ) );
   ui->mParameterNameWidget->setDefaultName( tr( "Watershed name" ) );
   ui->mParameterLengthWidget->setDefaultName( tr( "River length" ) );
-  ui->mParameterLengthWidget->setUnitDisplay( 0.001, QStringLiteral( "km" ), 3 );
+  ui->mParameterLengthWidget->setUnitDisplay( 0.001, QStringLiteral( "km" ), 2 );
 
   const QList<ReosParameterWidget *> paramWidgets =
   {
